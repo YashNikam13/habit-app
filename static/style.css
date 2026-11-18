@@ -1,0 +1,183 @@
+:root {
+  --mocha: #6f4e37;
+  --lavender: #8f78cc;
+  --pale-lavender: #f4f1fa;
+  --silver: #dddce2;
+  --text: #2e2420;
+  --muted: #6b5e58;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--pale-lavender);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px;
+  background: white;
+  border-bottom: 1px solid var(--silver);
+}
+
+.brand {
+  font-weight: bold;
+  color: var(--mocha);
+  text-decoration: none;
+}
+
+nav a {
+  margin-left: 16px;
+  color: var(--text);
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+a {
+  color: var(--mocha);
+}
+
+.flash {
+  background: white;
+  border-left: 4px solid var(--lavender);
+  padding: 10px 14px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--silver);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.next {
+  border: 2px solid var(--mocha);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.button,
+button {
+  display: inline-block;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--mocha);
+  color: white;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+input,
+select,
+textarea {
+  padding: 8px;
+  border: 1px solid var(--silver);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.actions,
+.list li,
+.tasks li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.actions form,
+.list form,
+.tasks form {
+  margin: 0;
+}
+
+button.link {
+  background: none;
+  color: var(--mocha);
+  padding: 0;
+  text-decoration: underline;
+}
+
+.tasks,
+.list {
+  list-style: none;
+  padding: 0;
+}
+
+.tasks li,
+.list li {
+  background: white;
+  border: 1px solid var(--silver);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tick {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--lavender);
+  color: white;
+}
+
+.done .tick {
+  background: var(--lavender);
+}
+
+.done span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.time {
+  font-weight: bold;
+  width: 70px;
+}
+
+.streak {
+  margin-left: auto;
+  color: var(--lavender);
+  font-weight: bold;
+}
