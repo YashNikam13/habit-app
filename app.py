@@ -3,16 +3,24 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, render_template
 
+import db
+
 load_dotenv()
+
 
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev")
+    app.config["DATABASE_URL"] = os.environ.get(
+        "DATABASE_URL", "postgresql://habit:habit@localhost:5432/habit_app")
 
-    @ app.route("/")
+    db.init_app(app)
+
+    @app.route("/")
     def home():
         return render_template("home.html")
 
     return app
+
 
 app = create_app()

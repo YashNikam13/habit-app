@@ -1,0 +1,47 @@
+import click
+import psycopg2
+import psycopg2.extras
+from flask import current_app, g
+from flask.cli import with_appcontext
+
+
+def get_db():
+    if "db" not in g:
+        g.db = psycopg2.connect(current_app.config["DATABASE_URL"],
+                                cursor_factory=psycopg2.extras.RealDictCursor)
+    return g.db
+
+
+def query(sql, params=(), one=False):
+    with get_db().cursor() as cur:
+        cur.execute(sql, params)
+        rows = cur.fetchall()
+    if one:
+        return rows[0] if rows else None
+    return rows
+
+
+def execute(sql, params=()):
+    conn = get_db()
+    with conn.cursor() as cur:
+        cur.execute(sql, params)
+    conn.commit()
+
+
+def close_db(error=None):
+    conn = g.pop("db", None)
+    if conn is not None:
+        conn.close()
+
+
+@click.command("init-db")
+@with_appcontext
+def init_db_command():
+    with current_app.open_resource("schema.sql") as f:
+        execute(f.read().decode("utf-8"))
+    click.echo("Database tables created.")
+
+
+def init_app(app):
+    app.teardown_appcontext(close_db)
+    app.cli.add_command(init_db_command)
