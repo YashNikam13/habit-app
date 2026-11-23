@@ -9,7 +9,14 @@
 <body>
   <header class="topbar">
     <a class="brand" href="{{ url_for('home') }}">Habit Tracker</a>
-    <nav>
+        <nav>
+      {% if g.user %}
+        <a href="{{ url_for('auth.profile') }}">{{ g.user.username }}</a>
+        <a href="{{ url_for('auth.logout') }}">Log out</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a href="{{ url_for('auth.signup') }}">Sign up</a>
+      {% endif %}
     </nav>
   </header>
 

@@ -3,6 +3,7 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, render_template
 
+import auth
 import db
 
 load_dotenv()
@@ -15,6 +16,7 @@ def create_app():
         "DATABASE_URL", "postgresql://habit:habit@localhost:5432/habit_app")
 
     db.init_app(app)
+    app.register_blueprint(auth.bp)
 
     @app.route("/")
     def home():
