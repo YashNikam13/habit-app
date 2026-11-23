@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Your goals</h1>
+<a class="button" href="{{ url_for('goals.create') }}">Add a goal</a>
+
+{% for goal in goals %}
+  <div class="card">
+    <h2>{{ goal.title }}</h2>
+    {% if goal.description %}<p>{{ goal.description }}</p>{% endif %}
+    {% if goal.target_date %}<p class="muted">Target: {{ goal.target_date.strftime('%d %b %Y') }}</p>{% endif %}
+    <div class="actions">
+      <a href="{{ url_for('goals.edit', goal_id=goal.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('goals.delete', goal_id=goal.id) }}"
+            onsubmit="return confirm('Delete this goal and its intentions?')">
+        <button class="link">Delete</button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <p>You have no goals yet.</p>
+{% endfor %}
+{% endblock %}

@@ -5,6 +5,7 @@ from flask import Flask, render_template
 
 import auth
 import db
+import goals
 
 load_dotenv()
 
@@ -17,6 +18,7 @@ def create_app():
 
     db.init_app(app)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(goals.bp)
 
     @app.route("/")
     def home():

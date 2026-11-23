@@ -11,6 +11,7 @@
     <a class="brand" href="{{ url_for('home') }}">Habit Tracker</a>
         <nav>
       {% if g.user %}
+        <a href="{{ url_for('goals.index') }}">Goals</a>
         <a href="{{ url_for('auth.profile') }}">{{ g.user.username }}</a>
         <a href="{{ url_for('auth.logout') }}">Log out</a>
       {% else %}
