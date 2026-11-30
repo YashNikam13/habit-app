@@ -9,7 +9,7 @@
     {% if next_task.time %}<p>at {{ next_task.time.strftime('%H:%M') }}</p>{% endif %}
   </div>
 {% elif tasks %}
-  <p class="card next">Everything for today is done.</p>
+    <p class="card next"><span class="celebrate">🎉</span> Everything for today is done.</p>
 {% endif %}
 
 <h2>Due today</h2>
@@ -20,13 +20,13 @@
     {% else %}
       {% set action = url_for('today.toggle_intention', intention_id=task.id) %}
     {% endif %}
-    <li class="{{ 'done' if task.done }}">
+        <li class="{{ 'done' if task.done }}" style="--i: {{ loop.index0 }}">
       <form method="post" action="{{ action }}">
         <button class="tick">{{ "✓" if task.done else "" }}</button>
       </form>
       <span class="time">{{ task.time.strftime('%H:%M') if task.time else 'Any time' }}</span>
       <span>{{ task.title }}</span>
-      {% if task.streak %}<span class="streak">{{ task.streak }} in a row</span>{% endif %}
+            {% if task.streak %}<span class="streak">🔥 {{ task.streak }} in a row</span>{% endif %}
     </li>
   {% else %}
     <li>Nothing is due today.</li>

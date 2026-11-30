@@ -49,6 +49,9 @@ def signup():
             user = query("SELECT id FROM users WHERE username = %s", (username,), one=True)
             session.clear()
             session["user_id"] = user["id"]
+            session.clear()
+            session["user_id"] = user["id"]
+            flash(f"Welcome, {username}! Your account is ready.")
             return redirect(url_for("today.index"))
 
     return render_template("auth/signup.html")
@@ -71,6 +74,7 @@ def login():
         else:
             session.clear()
             session["user_id"] = user["id"]
+            flash(f"Welcome back, {user['username']}!")
             return redirect(url_for("today.index"))
 
     return render_template("auth/login.html")
@@ -79,6 +83,7 @@ def login():
 @bp.route("/logout")
 def logout():
     session.clear()
+    flash("You have been logged out.")
     return redirect(url_for("home"))
 
 

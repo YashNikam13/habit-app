@@ -22,10 +22,13 @@
     </nav>
   </header>
 
-  <main>
+    <div class="toasts" role="status">
     {% for message in get_flashed_messages() %}
       <p class="flash">{{ message }}</p>
     {% endfor %}
+  </div>
+
+  <main>
     {% block content %}{% endblock %}
   </main>
 </body>
