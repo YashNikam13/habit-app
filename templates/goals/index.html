@@ -1,22 +1,56 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Your goals</h1>
-<a class="button" href="{{ url_for('goals.create') }}">Add a goal</a>
+<div class="section-head">
+  <h1>Your goals</h1>
+  <a class="button small" href="{{ url_for('goals.create') }}">+ Add a goal</a>
+</div>
 
 {% for goal in goals %}
-  <div class="card">
+  {% set total = goal.intentions | length %}
+  <div class="card goal" style="--i: {{ loop.index0 }}">
     <h2>{{ goal.title }}</h2>
     {% if goal.description %}<p>{{ goal.description }}</p>{% endif %}
     {% if goal.target_date %}<p class="muted">Target: {{ goal.target_date.strftime('%d %b %Y') }}</p>{% endif %}
-    <div class="actions">
-      <a href="{{ url_for('goals.edit', goal_id=goal.id) }}">Edit</a>
+
+    {% if total %}
+      <p class="muted">{{ goal.done_count }} of {{ total }} intentions done</p>
+      <div class="progress goal-progress">
+        <div class="progress-bar" style="--p: {{ (goal.done_count / total * 100) | round }}%"></div>
+      </div>
+    {% endif %}
+
+    <div class="linked">
+      <div>
+        <h3>Habits</h3>
+        <ul>
+          {% for habit in goal.habits %}
+            <li>🔁 {{ habit.title }} <span class="muted">({{ habit.frequency }})</span></li>
+          {% else %}
+            <li class="muted">No habits linked yet</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h3>Intentions</h3>
+        <ul>
+          {% for intention in goal.intentions %}
+            <li class="{{ 'done' if intention.done }}">🎯 <span>{{ intention.title }}</span> <span class="muted">due {{ intention.due_date.strftime('%d %b') }}</span></li>
+          {% else %}
+            <li class="muted">No intentions yet</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="item-actions">
+      <a class="action" href="{{ url_for('goals.edit', goal_id=goal.id) }}">Edit</a>
       <form method="post" action="{{ url_for('goals.delete', goal_id=goal.id) }}"
             onsubmit="return confirm('Delete this goal and its intentions?')">
-        <button class="link">Delete</button>
+        <button class="action danger">Delete</button>
       </form>
     </div>
   </div>
 {% else %}
-  <p>You have no goals yet.</p>
+  <p class="card">You have no goals yet. Add one to get started.</p>
 {% endfor %}
 {% endblock %}

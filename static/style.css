@@ -377,6 +377,164 @@ button:active {
   box-shadow: 0 0 0 4px rgba(143, 120, 204, 0.15);
 }
 
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 32px 0 12px;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.button.small {
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+
+.list .item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  animation: rise 0.4s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.list .item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(46, 36, 32, 0.1);
+}
+
+.icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--pale-lavender);
+  font-size: 1.2rem;
+}
+
+.item-intention .icon {
+  background: #f3ebe5;
+}
+
+.item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pill {
+  align-self: flex-start;
+  font-size: 0.8rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--pale-lavender);
+  color: var(--lavender);
+}
+
+.item-intention .pill {
+  background: #f3ebe5;
+  color: var(--mocha);
+}
+
+.item-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.action {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 4px 12px;
+  border: 1px solid var(--silver);
+  border-radius: 6px;
+  background: white;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action:hover {
+  border-color: var(--lavender);
+  color: var(--lavender);
+}
+
+.action.danger:hover {
+  border-color: #c0392b;
+  color: #c0392b;
+}
+
+.item.done strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.item.done .icon,
+.item.done .pill {
+  text-decoration: none;
+}
+
+.list .empty {
+  justify-content: center;
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.section-head h1 {
+  margin: 0;
+}
+
+.card.goal {
+  animation: rise 0.4s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.goal-progress {
+  background: var(--pale-lavender);
+  margin-bottom: 12px;
+}
+
+.goal-progress .progress-bar {
+  background: linear-gradient(90deg, var(--mocha), var(--lavender));
+}
+
+.linked {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.linked h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.linked ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.linked li {
+  padding: 4px 0;
+}
+
+.tasks li.overdue {
+  border-left-color: #c0392b;
+}
+
+.overdue .tag {
+  background: #fbeaea;
+  color: #c0392b;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

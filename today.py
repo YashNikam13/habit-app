@@ -47,10 +47,13 @@ def index():
 
     intentions = query("SELECT * FROM intentions WHERE user_id = %s ORDER BY due_date, due_time",
                        (g.user["id"],))
+    overdue = []
     for intention in intentions:
         if intention["due_date"] == today:
             tasks.append({"kind": "intention", "id": intention["id"], "title": intention["title"],
                           "time": intention["due_time"], "done": intention["done"]})
+        elif intention["due_date"] < today and not intention["done"]:
+            overdue.append(intention)
 
     tasks.sort(key=lambda task: task["time"] or datetime.max.time())
 
@@ -65,7 +68,7 @@ def index():
                 next_task = task
                 break
 
-    return render_template("today.html", tasks=tasks, next_task=next_task,
+       return render_template("today.html", tasks=tasks, next_task=next_task, overdue=overdue,
                            habits=habits, intentions=intentions, today=today, days=DAYS)
 
 

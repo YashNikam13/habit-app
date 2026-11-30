@@ -1,6 +1,19 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Today, {{ today.strftime('%A %d %B') }}</h1>
+{% set done_count = tasks | selectattr("done") | list | length %}
+{% set total = tasks | length %}
+
+<section class="today-head">
+  <h1>Today, {{ today.strftime('%A %d %B') }}</h1>
+  {% if total %}
+    <p>{{ done_count }} of {{ total }} done</p>
+    <div class="progress">
+      <div class="progress-bar" style="--p: {{ (done_count / total * 100) | round }}%"></div>
+    </div>
+  {% else %}
+    <p>Nothing scheduled today. Add a habit or an intention below.</p>
+  {% endif %}
+</section>
 
 {% if next_task %}
   <div class="card next">
@@ -9,7 +22,7 @@
     {% if next_task.time %}<p>at {{ next_task.time.strftime('%H:%M') }}</p>{% endif %}
   </div>
 {% elif tasks %}
-    <p class="card next"><span class="celebrate">🎉</span> Everything for today is done.</p>
+  <p class="card next"><span class="celebrate">🎉</span> Everything for today is done.</p>
 {% endif %}
 
 <h2>Due today</h2>
@@ -20,51 +33,88 @@
     {% else %}
       {% set action = url_for('today.toggle_intention', intention_id=task.id) %}
     {% endif %}
-        <li class="{{ 'done' if task.done }}" style="--i: {{ loop.index0 }}">
+    <li class="task-{{ task.kind }} {{ 'done' if task.done }}" style="--i: {{ loop.index0 }}">
       <form method="post" action="{{ action }}">
         <button class="tick">{{ "✓" if task.done else "" }}</button>
       </form>
       <span class="time">{{ task.time.strftime('%H:%M') if task.time else 'Any time' }}</span>
       <span>{{ task.title }}</span>
-            {% if task.streak %}<span class="streak">🔥 {{ task.streak }} in a row</span>{% endif %}
+      <span class="tag">{{ "Habit" if task.kind == "habit" else "Intention" }}</span>
+      {% if task.streak %}<span class="streak">🔥 {{ task.streak }} in a row</span>{% endif %}
     </li>
   {% else %}
     <li>Nothing is due today.</li>
   {% endfor %}
 </ul>
 
-<h2>Habits</h2>
-<a class="button" href="{{ url_for('habits.create') }}">Add a habit</a>
+<div class="section-head">
+  <h2>Habits</h2>
+  <a class="button small" href="{{ url_for('habits.create') }}">+ Add a habit</a>
+</div>
 <ul class="list">
   {% for habit in habits %}
-    <li>
-      <span>{{ habit.title }}</span>
-      <span class="muted">
-        {% if habit.frequency == "daily" %}Every day{% else %}Every {{ days[habit.day_of_week] }}{% endif %}
-        at {{ habit.time_of_day.strftime('%H:%M') }}
-      </span>
-      <a href="{{ url_for('habits.edit', habit_id=habit.id) }}">Edit</a>
-      <form method="post" action="{{ url_for('habits.delete', habit_id=habit.id) }}"
-            onsubmit="return confirm('Delete this habit?')">
-        <button class="link">Delete</button>
-      </form>
+    <li class="item item-habit" style="--i: {{ loop.index0 }}">
+      <span class="icon">{{ "🔁" if habit.frequency == "daily" else "📅" }}</span>
+      <div class="item-main">
+        <strong>{{ habit.title }}</strong>
+        <span class="pill">
+          {% if habit.frequency == "daily" %}Every day{% else %}Every {{ days[habit.day_of_week] }}{% endif %}
+          · {{ habit.time_of_day.strftime('%H:%M') }}
+        </span>
+      </div>
+      {% if habit.streak %}<span class="streak">🔥 {{ habit.streak }}</span>{% endif %}
+      <div class="item-actions">
+        <a class="action" href="{{ url_for('habits.edit', habit_id=habit.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('habits.delete', habit_id=habit.id) }}"
+              onsubmit="return confirm('Delete this habit?')">
+          <button class="action danger">Delete</button>
+        </form>
+      </div>
     </li>
+  {% else %}
+    <li class="empty">No habits yet. Add one to start a streak.</li>
   {% endfor %}
 </ul>
+{% if overdue %}
+  <h2>Overdue</h2>
+  <ul class="tasks">
+    {% for intention in overdue %}
+      <li class="task-intention overdue" style="--i: {{ loop.index0 }}">
+        <form method="post" action="{{ url_for('today.toggle_intention', intention_id=intention.id) }}">
+          <button class="tick"></button>
+        </form>
+        <span class="time">{{ intention.due_date.strftime('%d %b') }}</span>
+        <span>{{ intention.title }}</span>
+        <span class="tag">Overdue</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
 
-<h2>Intentions</h2>
-<a class="button" href="{{ url_for('intentions.create') }}">Add an intention</a>
+<div class="section-head">
+  <h2>Intentions</h2>
+  <a class="button small" href="{{ url_for('intentions.create') }}">+ Add an intention</a>
+</div>
 <ul class="list">
   {% for intention in intentions %}
-    <li class="{{ 'done' if intention.done }}">
-      <span>{{ intention.title }}</span>
-      <span class="muted">Due {{ intention.due_date.strftime('%d %b') }}</span>
-      <a href="{{ url_for('intentions.edit', intention_id=intention.id) }}">Edit</a>
-      <form method="post" action="{{ url_for('intentions.delete', intention_id=intention.id) }}"
-            onsubmit="return confirm('Delete this intention?')">
-        <button class="link">Delete</button>
-      </form>
+    <li class="item item-intention {{ 'done' if intention.done }}" style="--i: {{ loop.index0 }}">
+      <span class="icon">🎯</span>
+      <div class="item-main">
+        <strong>{{ intention.title }}</strong>
+        <span class="pill">
+          Due {{ intention.due_date.strftime('%d %b') }}{% if intention.due_time %} · {{ intention.due_time.strftime('%H:%M') }}{% endif %}
+        </span>
+      </div>
+      <div class="item-actions">
+        <a class="action" href="{{ url_for('intentions.edit', intention_id=intention.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('intentions.delete', intention_id=intention.id) }}"
+              onsubmit="return confirm('Delete this intention?')">
+          <button class="action danger">Delete</button>
+        </form>
+      </div>
     </li>
+  {% else %}
+    <li class="empty">No intentions yet. Add a one-off task for one of your goals.</li>
   {% endfor %}
 </ul>
 {% endblock %}
