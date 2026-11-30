@@ -49,7 +49,7 @@ def signup():
             user = query("SELECT id FROM users WHERE username = %s", (username,), one=True)
             session.clear()
             session["user_id"] = user["id"]
-            return redirect(url_for("home"))
+            return redirect(url_for("today.index"))
 
     return render_template("auth/signup.html")
 
@@ -71,7 +71,7 @@ def login():
         else:
             session.clear()
             session["user_id"] = user["id"]
-            return redirect(url_for("home"))
+            return redirect(url_for("today.index"))
 
     return render_template("auth/login.html")
 

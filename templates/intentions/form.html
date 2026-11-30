@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "Edit intention" if intention else "New intention" }}</h1>
+<form method="post" class="form">
+  <label>Intention <input name="title" value="{{ intention.title if intention else '' }}" required></label>
+
+  <label>Goal
+    <select name="goal_id" required>
+      {% for goal in goals %}
+        <option value="{{ goal.id }}" {{ "selected" if intention and intention.goal_id == goal.id }}>{{ goal.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Due date <input name="due_date" type="date" value="{{ intention.due_date if intention else '' }}" required></label>
+  <label>Time (optional) <input name="due_time" type="time" value="{{ intention.due_time.strftime('%H:%M') if intention and intention.due_time else '' }}"></label>
+
+  <button>Save</button>
+</form>
+{% endblock %}

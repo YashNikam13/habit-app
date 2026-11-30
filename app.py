@@ -6,6 +6,9 @@ from flask import Flask, render_template
 import auth
 import db
 import goals
+import habits
+import intentions
+import today
 
 load_dotenv()
 
@@ -19,6 +22,9 @@ def create_app():
     db.init_app(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(goals.bp)
+    app.register_blueprint(habits.bp)
+    app.register_blueprint(intentions.bp)
+    app.register_blueprint(today.bp)
 
     @app.route("/")
     def home():

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Habits and intentions</h1>
+
+<h2>Habits</h2>
+<a class="button" href="{{ url_for('habits.create') }}">Add a habit</a>
+<ul class="list">
+  {% for habit in habits %}
+    <li>
+      <span>{{ habit.title }}</span>
+      <span class="muted">
+        {% if habit.frequency == "daily" %}Every day{% else %}Every {{ days[habit.day_of_week] }}{% endif %}
+        at {{ habit.time_of_day.strftime('%H:%M') }}
+      </span>
+      <a href="{{ url_for('habits.edit', habit_id=habit.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('habits.delete', habit_id=habit.id) }}"
+            onsubmit="return confirm('Delete this habit?')">
+        <button class="link">Delete</button>
+      </form>
+    </li>
+  {% endfor %}
+</ul>
+
+<h2>Intentions</h2>
+<a class="button" href="{{ url_for('intentions.create') }}">Add an intention</a>
+<ul class="list">
+  {% for intention in intentions %}
+    <li class="{{ 'done' if intention.done }}">
+      <span>{{ intention.title }}</span>
+      <span class="muted">Due {{ intention.due_date.strftime('%d %b') }}</span>
+      <a href="{{ url_for('intentions.edit', intention_id=intention.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('intentions.delete', intention_id=intention.id) }}"
+            onsubmit="return confirm('Delete this intention?')">
+        <button class="link">Delete</button>
+      </form>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}
