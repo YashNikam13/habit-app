@@ -1,0 +1,92 @@
+# Habit Tracker
+
+A web app that breaks long-term goals into small daily steps. You set goals, plan one-off intentions that move each goal forward, and build habits that repeat. Each day the app shows what's due and highlights your next task, and you tick things off as you go to keep your streaks alive.
+
+I built it for my MSc project as a rebuild of my earlier HIT (Habit and Intention Tracker) project.
+
+## Features
+
+- You can sign up, log in, log out and edit your details. Passwords are hashed with Argon2.
+- Goals can be added, edited and deleted, each with an optional description and target date. Every goal lists its linked habits and intentions, with a progress bar showing how many of its intentions are done.
+- Intentions are one-off tasks. Each one belongs to a goal and has a due date and an optional time.
+- Habits repeat every day or once a week at a set time. A habit can be linked to a goal and can have a cue such as "After breakfast", based on the idea of implementation intentions.
+- The Today page lists the day's tasks in time order with the next one highlighted. You can tick tasks off (and untick them), follow a progress bar for the day, and see missed intentions in an Overdue section.
+- For each habit, the app shows your current streak, your best streak and your completion rate over the last 30 days.
+- The layout works on phones, the animations are kept subtle, and the app respects the "reduce motion" accessibility setting.
+
+## Built with
+
+| Part | Technology |
+| --- | --- |
+| Backend | Python, Flask (blueprints, Jinja templates) |
+| Database | PostgreSQL, accessed with psycopg2 |
+| Passwords | argon2-cffi |
+| Settings | python-dotenv (`.env` file) |
+| Frontend | HTML and CSS (no JavaScript framework) |
+
+## How to run it
+
+You'll need Python 3.10 or newer, PostgreSQL and Git. The commands below are for Windows PowerShell.
+
+1. Clone the repository:
+   ```powershell
+   git clone https://github.com/YashNikam13/habit-app.git
+   cd habit-app
+   ```
+
+2. Create a virtual environment, activate it and install the packages:
+   ```powershell
+   python -m venv venv
+   venv\Scripts\activate
+   python -m pip install -r requirements.txt
+   ```
+
+3. Create the database. Open SQL Shell (psql), log in as `postgres` and run:
+   ```sql
+   CREATE USER habit WITH PASSWORD 'habit';
+   CREATE DATABASE habit_app OWNER habit;
+   ```
+
+4. Create a `.env` file in the project folder:
+   ```
+   DATABASE_URL=postgresql://habit:habit@localhost:5432/habit_app
+   SECRET_KEY=change-this-to-a-long-random-string
+   ```
+
+5. Create the tables. Be careful: this deletes any existing data.
+   ```powershell
+   python -m flask --app app init-db
+   ```
+
+6. Start the app, then open http://127.0.0.1:5000 in your browser:
+   ```powershell
+   python -m flask --app app run
+   ```
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `app.py` | Creates the Flask app, loads settings, and registers the blueprints and the home page |
+| `db.py` | Database connection, the `query` and `execute` helpers, and the `init-db` command |
+| `schema.sql` | The five tables: users, goals, intentions, habits, habit_completions |
+| `auth.py` | Sign up, log in, log out, edit details, and the `login_required` check |
+| `goals.py` | Goals list with linked items and progress; add, edit, delete |
+| `habits.py` | Add, edit and delete habits, with frequency, time, goal and cue |
+| `intentions.py` | Add, edit and delete intentions, each tied to a goal |
+| `today.py` | Today's tasks, the next task, the overdue list, ticking off, streaks and statistics |
+| `templates/` | Jinja HTML pages; `base.html` is the shared layout |
+| `static/style.css` | All styling and animations |
+| `static/images/hero.jpg` | Home page image |
+
+## Security
+
+- Passwords are only ever stored as Argon2 hashes.
+- Every SQL query passes values through `%s` placeholders, which protects against SQL injection.
+- Users can only see and change their own data. Asking for anyone else's id returns 404 Not Found.
+- Deleting and ticking off go through POST forms, not links.
+- Secrets are kept in `.env`, which is excluded from Git.
+
+## Credits
+
+- Home page photo by [Kien Virak] on [Pexels]: [https://www.pexels.com/photo/breathtaking-mountain-sunset-with-snow-caps-36928654/]
