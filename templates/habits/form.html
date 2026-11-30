@@ -3,6 +3,10 @@
 <h1>{{ "Edit habit" if habit else "New habit" }}</h1>
 <form method="post" class="form">
   <label>Habit <input name="title" value="{{ habit.title if habit else '' }}" required></label>
+  
+  <label>Cue (optional): when will you do it?
+    <input name="cue" value="{{ habit.cue if habit and habit.cue else '' }}" placeholder="After I have breakfast">
+  </label>
 
   <label>Repeats
     <select name="frequency">

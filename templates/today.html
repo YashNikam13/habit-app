@@ -38,7 +38,7 @@
         <button class="tick">{{ "✓" if task.done else "" }}</button>
       </form>
       <span class="time">{{ task.time.strftime('%H:%M') if task.time else 'Any time' }}</span>
-      <span>{{ task.title }}</span>
+      <span>{{ task.title }}{% if task.cue %} <small class="cue">· {{ task.cue }}</small>{% endif %}</span>
       <span class="tag">{{ "Habit" if task.kind == "habit" else "Intention" }}</span>
       {% if task.streak %}<span class="streak">🔥 {{ task.streak }} in a row</span>{% endif %}
     </li>
@@ -57,12 +57,19 @@
       <span class="icon">{{ "🔁" if habit.frequency == "daily" else "📅" }}</span>
       <div class="item-main">
         <strong>{{ habit.title }}</strong>
+          {% if habit.cue %}<span class="cue">{{ habit.cue }}</span>{% endif %}
         <span class="pill">
           {% if habit.frequency == "daily" %}Every day{% else %}Every {{ days[habit.day_of_week] }}{% endif %}
           · {{ habit.time_of_day.strftime('%H:%M') }}
         </span>
       </div>
-      {% if habit.streak %}<span class="streak">🔥 {{ habit.streak }}</span>{% endif %}
+           {% if habit.best %}
+        <div class="stats">
+          <span class="streak">🔥 {{ habit.streak }}</span>
+          <span class="stat" title="Longest streak">🏆 {{ habit.best }}</span>
+          <span class="stat" title="Done in the last 30 days">{{ habit.rate }}%</span>
+        </div>
+      {% endif %}
       <div class="item-actions">
         <a class="action" href="{{ url_for('habits.edit', habit_id=habit.id) }}">Edit</a>
         <form method="post" action="{{ url_for('habits.delete', habit_id=habit.id) }}"

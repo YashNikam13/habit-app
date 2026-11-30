@@ -534,6 +534,28 @@ button:active {
   background: #fbeaea;
   color: #c0392b;
 }
+ 
+.cue {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.item-main {
+  flex-basis: 160px;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--muted);
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {

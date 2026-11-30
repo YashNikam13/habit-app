@@ -25,6 +25,7 @@ CREATE TABLE intentions (
     user_id   INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     goal_id   INTEGER      NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
     title     VARCHAR(200) NOT NULL,
+    cue       VARCHAR(200),
     due_date  DATE         NOT NULL,
     due_time  TIME,
     done      BOOLEAN      NOT NULL DEFAULT FALSE

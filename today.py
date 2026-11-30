@@ -28,6 +28,33 @@ def streak(habit, done_days, day):
     return count
 
 
+def best_streak(habit, done_days):
+    step = timedelta(days=1 if habit["frequency"] == "daily" else 7)
+    best = 0
+    for day in done_days:
+        if day - step not in done_days:
+            length = 0
+            while day in done_days:
+                length += 1
+                day = day + step
+            best = max(best, length)
+    return best
+
+
+def completion_rate(habit, done_days, today):
+    if not done_days:
+        return 0
+    day = max(min(done_days), today - timedelta(days=29))
+    due = 0
+    done = 0
+    while day <= today:
+        if is_due(habit, day) and (day < today or day in done_days):
+            due += 1
+            if day in done_days:
+                done += 1
+        day = day + timedelta(days=1)
+    return round(done / due * 100) if due else 0
+
 @bp.route("/")
 @login_required
 def index():
@@ -40,10 +67,12 @@ def index():
         rows = query("SELECT done_on FROM habit_completions WHERE habit_id = %s", (habit["id"],))
         done_days = {row["done_on"] for row in rows}
         habit["streak"] = streak(habit, done_days, today)
+        habit["best"] = best_streak(habit, done_days)
+        habit["rate"] = completion_rate(habit, done_days, today)
         if is_due(habit, today):
             tasks.append({"kind": "habit", "id": habit["id"], "title": habit["title"],
                           "time": habit["time_of_day"], "done": today in done_days,
-                          "streak": habit["streak"]})
+                          "streak": habit["streak"], "cue": habit["cue"]})
 
     intentions = query("SELECT * FROM intentions WHERE user_id = %s ORDER BY due_date, due_time",
                        (g.user["id"],))
