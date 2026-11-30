@@ -1,0 +1,87 @@
+from datetime import date, timedelta
+
+from conftest import sign_up
+
+
+def add_goal(client, title="Run a half marathon"):
+    client.post("/goals/new", data={"title": title, "description": "", "target_date": ""})
+
+
+def add_habit(client, title="Morning run", cue="After breakfast", goal_id="1"):
+    client.post("/habits/new", data={"title": title, "cue": cue, "frequency": "daily",
+                                     "day_of_week": "0", "time_of_day": "07:00",
+                                     "goal_id": goal_id})
+
+
+def add_intention(client, title="Buy shoes", due=None):
+    due = due or date.today()
+    client.post("/intentions/new", data={"title": title, "goal_id": "1",
+                                         "due_date": due.isoformat(), "due_time": ""})
+
+
+def test_goal_appears_on_goals_page(user):
+    add_goal(user)
+    response = user.get("/goals/")
+    assert b"Run a half marathon" in response.data
+
+
+def test_intention_needs_a_goal_first(user):
+    response = user.get("/intentions/new", follow_redirects=True)
+    assert b"Add a goal first" in response.data
+
+
+def test_habit_is_due_today_with_its_cue(user):
+    add_goal(user)
+    add_habit(user)
+    response = user.get("/today/")
+    assert b"Morning run" in response.data
+    assert b"After breakfast" in response.data
+
+
+def test_ticking_a_habit_records_it_and_starts_a_streak(user, db):
+    add_goal(user)
+    add_habit(user)
+    user.post("/today/habit/1/done")
+    assert db("SELECT done_on FROM habit_completions")[0]["done_on"] == date.today()
+    assert b"1 in a row" in user.get("/today/").data
+
+
+def test_ticking_twice_undoes_it(user, db):
+    add_goal(user)
+    add_habit(user)
+    user.post("/today/habit/1/done")
+    user.post("/today/habit/1/done")
+    assert db("SELECT * FROM habit_completions") == []
+
+
+def test_overdue_intention_is_shown(user):
+    add_goal(user)
+    add_intention(user, "Buy shoes", date.today() - timedelta(days=2))
+    response = user.get("/today/")
+    assert b"Overdue" in response.data
+    assert b"Buy shoes" in response.data
+
+
+def test_goal_shows_progress(user):
+    add_goal(user)
+    add_intention(user, "Buy shoes")
+    add_intention(user, "Book a race")
+    user.post("/today/intention/1/done")
+    response = user.get("/goals/")
+    assert b"1 of 2 intentions done" in response.data
+
+
+def test_deleting_a_goal_deletes_its_intentions(user, db):
+    add_goal(user)
+    add_intention(user)
+    user.post("/goals/1/delete")
+    assert db("SELECT * FROM intentions") == []
+
+
+def test_other_users_cannot_see_or_change_your_goals(user):
+    add_goal(user)
+    user.get("/logout")
+    sign_up(user, username="bob")
+    assert user.get("/goals/1/edit").status_code == 404
+    assert user.post("/goals/1/delete").status_code == 404
+    assert b"Run a half marathon" not in user.get("/goals/").data
