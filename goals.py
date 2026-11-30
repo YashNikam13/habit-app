@@ -19,6 +19,12 @@ def get_goal(goal_id):
 def index():
     goals = query("SELECT * FROM goals WHERE user_id = %s ORDER BY target_date",
                   (g.user["id"],))
+    for goal in goals:
+        goal["habits"] = query("SELECT title, frequency FROM habits "
+                               "WHERE goal_id = %s ORDER BY title", (goal["id"],))
+        goal["intentions"] = query("SELECT title, due_date, done FROM intentions "
+                                   "WHERE goal_id = %s ORDER BY due_date", (goal["id"],))
+        goal["done_count"] = sum(1 for intention in goal["intentions"] if intention["done"])
     return render_template("goals/index.html", goals=goals)
 
 

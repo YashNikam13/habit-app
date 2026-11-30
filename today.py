@@ -97,7 +97,7 @@ def index():
                 next_task = task
                 break
 
-       return render_template("today.html", tasks=tasks, next_task=next_task, overdue=overdue,
+    return render_template("today.html", tasks=tasks, next_task=next_task, overdue=overdue,
                            habits=habits, intentions=intentions, today=today, days=DAYS)
 
 

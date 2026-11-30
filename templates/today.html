@@ -46,6 +46,21 @@
     <li>Nothing is due today.</li>
   {% endfor %}
 </ul>
+{% if overdue %}
+  <h2>Overdue</h2>
+  <ul class="tasks">
+    {% for intention in overdue %}
+      <li class="task-intention overdue" style="--i: {{ loop.index0 }}">
+        <form method="post" action="{{ url_for('today.toggle_intention', intention_id=intention.id) }}">
+          <button class="tick"></button>
+        </form>
+        <span class="time">{{ intention.due_date.strftime('%d %b') }}</span>
+        <span>{{ intention.title }}</span>
+        <span class="tag">Overdue</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
 
 <div class="section-head">
   <h2>Habits</h2>
@@ -82,21 +97,7 @@
     <li class="empty">No habits yet. Add one to start a streak.</li>
   {% endfor %}
 </ul>
-{% if overdue %}
-  <h2>Overdue</h2>
-  <ul class="tasks">
-    {% for intention in overdue %}
-      <li class="task-intention overdue" style="--i: {{ loop.index0 }}">
-        <form method="post" action="{{ url_for('today.toggle_intention', intention_id=intention.id) }}">
-          <button class="tick"></button>
-        </form>
-        <span class="time">{{ intention.due_date.strftime('%d %b') }}</span>
-        <span>{{ intention.title }}</span>
-        <span class="tag">Overdue</span>
-      </li>
-    {% endfor %}
-  </ul>
-{% endif %}
+
 
 <div class="section-head">
   <h2>Intentions</h2>
