@@ -1,5 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
+{% if quote %}
+  <figure class="card goodbye-quote">
+    <p class="muted">See you next time! Here's something to think about:</p>
+    <blockquote>“{{ quote[0] }}”</blockquote>
+    <figcaption>— {{ quote[1] }}</figcaption>
+  </figure>
+{% endif %}
 <img class="hero" src="{{ url_for('static', filename='images/hero.jpg') }}" alt="Snow-covered mountain peaks at sunrise">
 <h1>Habit Tracker</h1>
 <p>Turn your long-term goals into small steps you can do today.</p>

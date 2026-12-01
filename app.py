@@ -1,7 +1,7 @@
 import os
 
 from dotenv import load_dotenv
-from flask import Flask, render_template
+from flask import Flask, render_template, session
 from flask_wtf.csrf import CSRFProtect
 
 import auth
@@ -10,6 +10,7 @@ import goals
 import habits
 import intentions
 import today
+from quotes import QUOTES
 
 load_dotenv()
 
@@ -34,7 +35,11 @@ def create_app():
 
     @app.route("/")
     def home():
-        return render_template("home.html")
+        quote = None
+        index = session.pop("goodbye_quote", None)
+        if isinstance(index, int) and 0 <= index < len(QUOTES):
+            quote = QUOTES[index]
+        return render_template("home.html", quote=quote)
 
     return app
 

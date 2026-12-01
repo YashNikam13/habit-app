@@ -33,7 +33,7 @@ body {
 }
 
 nav a,
-nav .link {
+nav button.link {
   margin-left: 16px;
   color: var(--text);
 }
@@ -568,6 +568,28 @@ button:active {
 .stat {
   font-size: 0.85rem;
   font-weight: bold;
+  color: var(--muted);
+}
+
+.goodbye-quote {
+  margin: 0 0 24px;
+  border-left: 4px solid var(--lavender);
+  animation: rise 0.5s ease-out;
+}
+
+.goodbye-quote p {
+  margin: 0 0 8px;
+}
+
+.goodbye-quote blockquote {
+  margin: 0;
+  font-size: 1.25rem;
+  font-style: italic;
+  color: var(--mocha);
+}
+
+.goodbye-quote figcaption {
+  margin-top: 8px;
   color: var(--muted);
 }
 

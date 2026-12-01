@@ -7,6 +7,7 @@ from flask import Blueprint, flash, g, redirect, render_template, request, sessi
 from psycopg2.errors import UniqueViolation
 
 from db import execute, get_db, query
+from quotes import random_quote_index
 
 ph = PasswordHasher()
 
@@ -91,6 +92,8 @@ def login():
 @bp.route("/logout", methods=["POST"])
 def logout():
     session.clear()
+    # The home page shows this quote once, then removes it from the session.
+    session["goodbye_quote"] = random_quote_index()
     flash("You have been logged out.")
     return redirect(url_for("home"))
 

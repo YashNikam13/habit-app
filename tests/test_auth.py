@@ -73,3 +73,11 @@ def test_app_refuses_to_start_without_a_secret_key(monkeypatch):
     monkeypatch.delenv("SECRET_KEY", raising=False)
     with pytest.raises(RuntimeError):
         create_app()
+
+
+def test_logging_out_shows_a_quote_once(user):
+    from quotes import QUOTES
+    page = user.post("/logout", follow_redirects=True).data.decode()
+    assert any(text in page for text, author in QUOTES)
+    page = user.get("/").data.decode()
+    assert not any(text in page for text, author in QUOTES)
