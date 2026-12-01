@@ -3,58 +3,84 @@
 {% from "_icons.html" import icon %}
 {% from "zeus/_character.html" import zeus %}
 {% block content %}
-{% set done_count = tasks | selectattr("done") | list | length %}
 {% set total = tasks | length %}
 
-<section class="today-head">
-  <a class="today-zeus" href="{{ url_for('zeus.wardrobe') }}" title="Zeus's Wardrobe">
-    {{ zeus(zeus_look, 72, "today") }}
-    <span>⚡ {{ bolts }}</span>
-  </a>
-  <p class="eyebrow">Today's plan</p>
-  <h1>{{ today.strftime('%A %d %B') }}</h1>
-  {% if total %}
-    <p>{{ done_count }} of {{ total }} done</p>
-    <div class="progress">
-      <div class="progress-bar" style="--p: {{ (done_count / total * 100) | round }}%"></div>
-    </div>
+{# One task row with a tick button; used in the "Up next" card and the day list. #}
+{% macro tick_form(task) %}
+  {% if task.kind == "habit" %}
+    {% set action = url_for('today.toggle_habit', habit_id=task.id) %}
   {% else %}
-    <p>Nothing scheduled today. Add a habit or an intention below.</p>
+    {% set action = url_for('today.toggle_intention', intention_id=task.id) %}
+  {% endif %}
+  <form method="post" action="{{ action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="tick" aria-label="{{ 'Untick' if task.done else 'Tick off' }} {{ task.title }}">{{ "✓" if task.done else "" }}</button>
+  </form>
+{% endmacro %}
+
+<section class="today-hero {{ 'all-done' if total and done_count == total }}">
+  <a class="today-hero-zeus" href="{{ url_for('zeus.wardrobe') }}" title="Zeus's Wardrobe">
+    {{ zeus(zeus_look, 96, "today") }}
+    <span class="today-bolts">⚡ {{ bolts }}</span>
+  </a>
+  <div class="today-hero-text">
+    <p class="eyebrow">Today's plan</p>
+    <h1>{{ today.strftime('%A %d %B') }}</h1>
+    <p class="zeus-bubble">{{ message }}</p>
+  </div>
+  {% if total %}
+    <div class="day-ring" role="img" aria-label="{{ done_count }} of {{ total }} done">
+      <svg viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="32" class="ring-track"/>
+        <circle cx="40" cy="40" r="32" class="ring-fill" pathLength="100" style="--p: {{ percent }}"/>
+      </svg>
+      <p><strong>{{ done_count }}/{{ total }}</strong><span>done</span></p>
+    </div>
+  {% endif %}
+  <div class="hero-clouds small-clouds" aria-hidden="true"></div>
+  {% if total and done_count == total %}
+    <div class="bolt-burst" aria-hidden="true">
+      {% for x in [8, 22, 38, 55, 70, 86] %}<span style="--x: {{ x }}%; --d: {{ loop.index0 * 0.15 }}s">⚡</span>{% endfor %}
+    </div>
   {% endif %}
 </section>
 
 {% if next_task %}
-  <div class="card next">
-    <p class="muted">Next task</p>
-    <h2>{{ next_task.title }}</h2>
-    {% if next_task.time %}<p>at {{ next_task.time.strftime('%H:%M') }}</p>{% endif %}
+  <div class="up-next">
+    {{ tick_form(next_task) }}
+    <div class="up-next-main">
+      <p class="eyebrow">Up next{% if next_task.time %} · {{ next_task.time.strftime('%H:%M') }}{% endif %}</p>
+      <h2>{{ next_task.title }}</h2>
+      {% if next_task.cue %}<p class="cue">{{ next_task.cue }}</p>{% endif %}
+    </div>
+    <span class="up-next-reward">+{{ rewards[0] if next_task.kind == "habit" else rewards[1] }} ⚡</span>
   </div>
 {% elif tasks %}
-  <p class="card next"><span class="celebrate">🎉</span> Everything for today is done.</p>
+  <p class="up-next all-done-note"><span class="celebrate">🎉</span> Everything for today is done.</p>
 {% endif %}
 
 <h2>Due today</h2>
-<ul class="tasks">
-  {% for task in tasks %}
-    {% if task.kind == "habit" %}
-      {% set action = url_for('today.toggle_habit', habit_id=task.id) %}
-    {% else %}
-      {% set action = url_for('today.toggle_intention', intention_id=task.id) %}
-    {% endif %}
-    <li class="task-{{ task.kind }} {{ 'done' if task.done }}" style="--i: {{ loop.index0 }}">
-      <form method="post" action="{{ action }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="tick">{{ "✓" if task.done else "" }}</button>
-      </form>
-      <span class="time">{{ task.time.strftime('%H:%M') if task.time else 'Any time' }}</span>
-      <span>{{ task.title }}{% if task.cue %} <small class="cue">· {{ task.cue }}</small>{% endif %}</span>
-      <span class="tag">{{ "Habit" if task.kind == "habit" else "Intention" }}</span>
-      {% if task.streak %}<span class="streak">{{ icon("streak", 15) }} {{ task.streak }} in a row</span>{% endif %}
-    </li>
-  {% else %}
+{% for name, part_icon, part_tasks in groups %}
+  <div class="day-part">
+    <h3 class="day-part-head">{{ icon(part_icon, 18) }} {{ name }}
+      <span class="muted">· {{ part_tasks | selectattr("done") | list | length }}/{{ part_tasks | length }}</span></h3>
+    <ul class="tasks">
+      {% for task in part_tasks %}
+        <li class="task-{{ task.kind }} {{ 'done' if task.done }}" style="--i: {{ loop.index0 }}">
+          {{ tick_form(task) }}
+          <span class="time">{{ task.time.strftime('%H:%M') if task.time else 'Any time' }}</span>
+          <span>{{ task.title }}{% if task.cue %} <small class="cue">· {{ task.cue }}</small>{% endif %}</span>
+          <span class="tag">{{ "Habit" if task.kind == "habit" else "Intention" }}</span>
+          {% if task.streak %}<span class="streak">{{ icon("streak", 15) }} {{ task.streak }} in a row</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% else %}
+  <ul class="tasks">
     <li class="empty-zeus">{% call zeus_says(zeus_look, "e-due") %}A quiet day! Add a habit or an intention below, or enjoy the rest.{% endcall %}</li>
-  {% endfor %}
-</ul>
+  </ul>
+{% endfor %}
 {% if overdue %}
   <h2>Overdue</h2>
   <ul class="tasks">

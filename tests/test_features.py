@@ -149,3 +149,33 @@ def test_finished_goal_reaches_the_summit(user):
     assert "100%" in page
     assert 'class="climber"' not in page
     assert "summit-flag reached" in page
+
+
+def test_today_groups_tasks_by_part_of_the_day():
+    from datetime import time
+    from today import day_part, group_by_part
+    assert [day_part(t) for t in (time(7), time(12), time(16, 59), time(17), None)] == \
+        ["Morning", "Afternoon", "Afternoon", "Evening", "Any time"]
+    tasks = [{"time": time(21)}, {"time": None}, {"time": time(8)}]
+    assert [name for name, _, _ in group_by_part(tasks)] == ["Morning", "Evening", "Any time"]
+
+
+def test_zeus_message_follows_progress():
+    from datetime import datetime
+    from today import zeus_message
+    morning = datetime(2026, 12, 1, 8, 0)
+    first = {"title": "Stretch", "done": False}
+    assert zeus_message(morning, [], None).startswith("Good morning! Nothing is planned")
+    assert "start with “Stretch”" in zeus_message(morning, [first], first)
+    assert "1 down, 1 to go" in zeus_message(morning, [dict(first, done=True), first], first)
+    assert "Everything is done" in zeus_message(morning, [dict(first, done=True)], None)
+
+
+def test_today_page_shows_ring_and_up_next(user):
+    add_goal(user)
+    add_intention(user, "Buy shoes")
+    page = user.get("/today/").get_data(as_text=True)
+    assert "0/1" in page and "Up next" in page and "+10 ⚡" in page
+    user.post("/today/intention/1/done")
+    page = user.get("/today/").get_data(as_text=True)
+    assert "1/1" in page and "bolt-burst" in page

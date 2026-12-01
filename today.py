@@ -56,6 +56,39 @@ def completion_rate(habit, done_days, today):
         day = day + timedelta(days=1)
     return round(done / due * 100) if due else 0
 
+# Parts of the day used to group today's tasks: (name, icon, starts at hour).
+DAY_PARTS = [("Morning", "sun", 0), ("Afternoon", "sunset", 12), ("Evening", "moon", 17)]
+
+
+def day_part(time):
+    """The part of the day a task time falls in, or "Any time" when it has none."""
+    if time is None:
+        return "Any time"
+    return [name for name, _, start in DAY_PARTS if time.hour >= start][-1]
+
+
+def group_by_part(tasks):
+    """[(name, icon, tasks)] for each part of the day that has tasks, in order."""
+    parts = DAY_PARTS + [("Any time", "clock", None)]
+    groups = [(name, icon, [t for t in tasks if day_part(t["time"]) == name])
+              for name, icon, _ in parts]
+    return [group for group in groups if group[2]]
+
+
+def zeus_message(now, tasks, next_task):
+    """A short greeting from Zeus that depends on the time and on today's progress."""
+    greeting = f"Good {day_part(now.time()).lower()}"
+    done = sum(1 for task in tasks if task["done"])
+    if not tasks:
+        return f"{greeting}! Nothing is planned for today. A good day to add one small habit."
+    if done == len(tasks):
+        return f"{greeting}! Everything is done. Even the gods are impressed."
+    if done == 0:
+        return f"{greeting}! Let's start with “{next_task['title']}”."
+    left = len(tasks) - done
+    return f"{greeting}! {done} down, {left} to go. Keep the streak alive."
+
+
 @bp.route("/")
 @login_required
 def index():
@@ -98,8 +131,13 @@ def index():
                 next_task = task
                 break
 
+    done_count = sum(1 for task in tasks if task["done"])
     return render_template("today.html", tasks=tasks, next_task=next_task, overdue=overdue,
-                           habits=habits, intentions=intentions, today=today, days=DAYS)
+                           habits=habits, intentions=intentions, today=today, days=DAYS,
+                           groups=group_by_part(tasks), done_count=done_count,
+                           percent=round(done_count / len(tasks) * 100) if tasks else 0,
+                           message=zeus_message(now, tasks, next_task),
+                           rewards=(HABIT_BOLTS, INTENTION_BOLTS))
 
 
 @bp.route("/habit/<int:habit_id>/done", methods=["POST"])

@@ -17,6 +17,14 @@
     <path d="M12 3 c1 3 5 5 5 10 a5 5 0 0 1 -10 0 c0 -2 1 -3.5 2 -4.5 c0 2 1 3 2 3 c0 -4 -1 -5.5 1 -8.5 z"/>
   {% elif name == "best" %}
     <path d="M8 4 h8 v5 a4 4 0 0 1 -8 0 z"/><path d="M8 6 H5 a3 3 0 0 0 3 4 M16 6 h3 a3 3 0 0 1 -3 4"/><path d="M12 13 v4 M8 21 h8 M10 17 h4 v4 h-4 z"/>
+  {% elif name == "sun" %}
+    <circle cx="12" cy="12" r="4"/><path d="M12 2 v2 M12 20 v2 M4.9 4.9 l1.4 1.4 M17.7 17.7 l1.4 1.4 M2 12 h2 M20 12 h2 M4.9 19.1 l1.4 -1.4 M17.7 6.3 l1.4 -1.4"/>
+  {% elif name == "sunset" %}
+    <path d="M7 17 a5 5 0 0 1 10 0"/><path d="M2 17 h20 M5 21 h14 M12 3 v5 M9 6 l3 3 3 -3 M4.2 10.2 l1.4 1.4 M19.8 10.2 l-1.4 1.4"/>
+  {% elif name == "moon" %}
+    <path d="M20 14.5 A8 8 0 1 1 9.5 4 a6.5 6.5 0 0 0 10.5 10.5 z"/>
+  {% elif name == "clock" %}
+    <circle cx="12" cy="12" r="9"/><path d="M12 7 v5 l3 2"/>
   {% elif name == "phone" %}
     <rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18 h2"/>
   {% endif %}
