@@ -118,3 +118,34 @@ def test_blank_titles_are_rejected(user, db):
     add_intention(user, title="  ")
     assert db("SELECT * FROM habits") == []
     assert db("SELECT * FROM intentions") == []
+
+
+def test_climber_starts_at_the_foot_and_ends_at_the_summit():
+    from goals import TRAIL, trail_point
+    assert trail_point(0) == TRAIL[0]
+    assert trail_point(100) == TRAIL[-1]
+    x, y = trail_point(50)
+    assert TRAIL[-1][1] < y < TRAIL[0][1]
+
+
+def test_goal_card_shows_days_left_and_next_step(user):
+    target = date.today() + timedelta(days=10)
+    user.post("/goals/new", data={"title": "Run a half marathon", "description": "",
+                                  "target_date": target.isoformat()})
+    add_intention(user, "Buy shoes")
+    add_intention(user, "Book a race", due=date.today() + timedelta(days=3))
+    user.post("/today/intention/1/done")
+    page = user.get("/goals/").get_data(as_text=True)
+    assert "10 days left" in page
+    assert "Book a race" in page and "Next step:" in page
+    assert "50%" in page
+
+
+def test_finished_goal_reaches_the_summit(user):
+    add_goal(user)
+    add_intention(user, "Buy shoes")
+    user.post("/today/intention/1/done")
+    page = user.get("/goals/").get_data(as_text=True)
+    assert "100%" in page
+    assert 'class="climber"' not in page
+    assert "summit-flag reached" in page

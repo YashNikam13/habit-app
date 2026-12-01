@@ -1,47 +1,116 @@
 {% extends "base.html" %}
 {% from "zeus/_says.html" import zeus_says %}
+{% from "zeus/_character.html" import zeus %}
 {% from "_icons.html" import icon %}
+
+{# A small mountain for each goal: the summit is the goal, the trail is its
+   intentions, and the climber moves up as intentions are finished. #}
+{% macro mountain(goal, uid) %}
+{% set points = trail | map("join", ",") | join(" ") %}
+{% set reached = goal.intentions and goal.percent == 100 %}
+<svg class="goal-mountain" viewBox="0 0 160 100" role="img"
+     aria-label="{{ goal.percent }}% of the way to the summit">
+  <polygon points="96,100 132,52 168,100" fill="#c9cabf"/>
+  <polygon points="0,100 80,18 160,100" fill="var(--sage)"/>
+  <polygon points="80,18 68,30 75,28 80,33 86,27 92,30" fill="#fffaf2"/>
+  <polyline points="{{ points }}" fill="none" stroke="#fffaf2" stroke-width="3"
+            stroke-dasharray="2 4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline class="trail-done" points="{{ points }}" pathLength="100" fill="none"
+            stroke="var(--burgundy)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+            style="--p: {{ goal.percent }}"/>
+  <line x1="80" y1="22" x2="80" y2="4" stroke="#5c4a3d" stroke-width="1.6"/>
+  <polygon class="summit-flag {{ 'reached' if reached }}" points="80,4 94,8 80,12"/>
+  {% if not reached %}
+    <circle class="climber" cx="{{ goal.climber[0] }}" cy="{{ goal.climber[1] }}" r="5.5"/>
+  {% endif %}
+</svg>
+{% endmacro %}
+
 {% block content %}
-<div class="section-head">
-  <div>
+<section class="goals-hero">
+  <div class="goals-hero-zeus">{{ zeus(zeus_look, 110, "goals-hero") }}</div>
+  <div class="goals-hero-text">
     <p class="eyebrow">Where you're heading</p>
     <h1>Your goals</h1>
+    {% if goals %}
+      <ul class="goal-stats">
+        <li><strong>{{ summary.goals }}</strong> goal{{ "s" if summary.goals != 1 }}</li>
+        <li><strong>{{ summary.steps_done }}/{{ summary.steps }}</strong> steps done</li>
+        <li><strong>{{ summary.habits }}</strong> habit{{ "s" if summary.habits != 1 }} linked</li>
+        <li><strong>{{ summary.reached }}</strong> summit{{ "s" if summary.reached != 1 }} reached</li>
+      </ul>
+    {% else %}
+      <p>Each goal is a mountain. Its intentions are the trail to the top.</p>
+    {% endif %}
   </div>
-  <a class="button small" href="{{ url_for('goals.create') }}">+ Add a goal</a>
-</div>
+  <a class="button" href="{{ url_for('goals.create') }}">+ Add a goal</a>
+  <div class="hero-clouds small-clouds" aria-hidden="true"></div>
+</section>
 
 {% for goal in goals %}
   {% set total = goal.intentions | length %}
-  <div class="card goal" style="--i: {{ loop.index0 }}">
-    <h2>{{ goal.title }}</h2>
-    {% if goal.description %}<p>{{ goal.description }}</p>{% endif %}
-    {% if goal.target_date %}<p class="muted">Target: {{ goal.target_date.strftime('%d %b %Y') }}</p>{% endif %}
-
-    {% if total %}
-      <p class="muted">{{ goal.done_count }} of {{ total }} intentions done</p>
-      <div class="progress goal-progress">
-        <div class="progress-bar" style="--p: {{ (goal.done_count / total * 100) | round }}%"></div>
+  <article class="card goal" style="--i: {{ loop.index0 }}">
+    <div class="goal-top">
+      <div class="goal-climb">
+        {{ mountain(goal, "g" ~ goal.id) }}
+        <p class="goal-percent"><strong>{{ goal.percent }}%</strong> climbed</p>
       </div>
-    {% endif %}
+
+      <div class="goal-info">
+        <h2>{{ goal.title }}</h2>
+        {% if goal.description %}<p class="goal-why">{{ goal.description }}</p>{% endif %}
+
+        <div class="goal-pills">
+          {% if goal.target_date %}
+            <span class="pill">{{ icon("weekly", 14) }} {{ goal.target_date.strftime('%d %b %Y') }}</span>
+            {% if total and goal.percent == 100 %}
+              <span class="pill pill-good">Summit reached!</span>
+            {% elif goal.days_left < 0 %}
+              <span class="pill pill-late">{{ -goal.days_left }} day{{ "s" if goal.days_left != -1 }} past the target</span>
+            {% elif goal.days_left == 0 %}
+              <span class="pill pill-soon">Target is today</span>
+            {% else %}
+              <span class="pill {{ 'pill-soon' if goal.days_left <= 7 }}">{{ goal.days_left }} day{{ "s" if goal.days_left != 1 }} left</span>
+            {% endif %}
+          {% else %}
+            <span class="pill">No target date</span>
+          {% endif %}
+        </div>
+
+        {% if total %}
+          <p class="muted small">{{ goal.done_count }} of {{ total }} intentions done</p>
+        {% endif %}
+        {% if goal.next_step %}
+          <p class="next-step">{{ icon("intention", 16) }} <span><span class="muted">Next step:</span>
+            <strong>{{ goal.next_step.title }}</strong> by {{ goal.next_step.due_date.strftime('%d %b') }}</span></p>
+        {% elif not total %}
+          <p class="next-step muted">Map the trail: add an intention, a one-off step towards this goal.</p>
+        {% endif %}
+      </div>
+    </div>
 
     <div class="linked">
       <div>
-        <h3>Habits</h3>
-        <ul>
-          {% for habit in goal.habits %}
-            <li>{{ icon("habit", 16) }} {{ habit.title }} <span class="muted">({{ habit.frequency }})</span></li>
+        <h3>The trail <span class="muted">· intentions</span></h3>
+        <ul class="trail-list">
+          {% for intention in goal.intentions %}
+            <li class="{{ 'done' if intention.done }}">
+              <span class="tick" aria-hidden="true">{{ "✓" if intention.done }}</span>
+              <span class="trail-title">{{ intention.title }}</span>
+              <span class="muted small">{{ intention.due_date.strftime('%d %b') }}</span>
+            </li>
           {% else %}
-            <li class="muted">No habits linked yet</li>
+            <li class="muted">No intentions yet · <a href="{{ url_for('intentions.create') }}">add one</a></li>
           {% endfor %}
         </ul>
       </div>
       <div>
-        <h3>Intentions</h3>
-        <ul>
-          {% for intention in goal.intentions %}
-            <li class="{{ 'done' if intention.done }}">{{ icon("intention", 16) }} <span>{{ intention.title }}</span> <span class="muted">due {{ intention.due_date.strftime('%d %b') }}</span></li>
+        <h3>Daily climb <span class="muted">· habits</span></h3>
+        <ul class="habit-chips">
+          {% for habit in goal.habits %}
+            <li>{{ icon("weekly" if habit.frequency == "weekly" else "habit", 14) }} {{ habit.title }}</li>
           {% else %}
-            <li class="muted">No intentions yet</li>
+            <li class="muted plain">No habits linked yet · <a href="{{ url_for('habits.create') }}">add one</a></li>
           {% endfor %}
         </ul>
       </div>
@@ -57,7 +126,7 @@
         <button class="action danger">Delete</button>
       </form>
     </div>
-  </div>
+  </article>
 {% else %}
   {% call zeus_says(zeus_look, "e-goals") %}Every journey starts with a destination. What would you like to achieve in the next few months?{% endcall %}
 {% endfor %}
