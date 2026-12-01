@@ -14,7 +14,8 @@
         <a href="{{ url_for('today.index') }}">Today</a>
         <a href="{{ url_for('goals.index') }}">Goals</a>
         <a href="{{ url_for('auth.profile') }}">{{ g.user.username }}</a>
-        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline"
+              onsubmit="return confirm('Are you sure you want to log out?')">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="link">Log out</button>
         </form>
