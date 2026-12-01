@@ -1,5 +1,7 @@
 # Habit Tracker
 
+[![Tests](https://github.com/YashNikam13/habit-app/actions/workflows/tests.yml/badge.svg)](https://github.com/YashNikam13/habit-app/actions/workflows/tests.yml)
+
 A web app that breaks long-term goals into small daily steps. You set goals, plan one-off intentions that move each goal forward, and build habits that repeat. Each day the app shows what's due and highlights your next task, and you tick things off as you go to keep your streaks alive.
 
 I built it for my MSc project as a rebuild of my earlier HIT (Habit and Intention Tracker) project.
@@ -65,6 +67,16 @@ You'll need Python 3.10 or newer, PostgreSQL and Git. The commands below are for
    python -m flask --app app run
    ```
 
+## Running the tests
+
+The tests use a separate database, `habit_app_test`, so your own data is never touched. Create it once (with the same user as above), then run:
+
+```powershell
+python -m pytest
+```
+
+GitHub Actions also runs every test on each push and pull request, using a fresh PostgreSQL database (see `.github/workflows/tests.yml`). The badge at the top of this page shows whether the latest run passed.
+
 ## Project structure
 
 | File | Purpose |
@@ -77,9 +89,12 @@ You'll need Python 3.10 or newer, PostgreSQL and Git. The commands below are for
 | `habits.py` | Add, edit and delete habits, with frequency, time, goal and cue |
 | `intentions.py` | Add, edit and delete intentions, each tied to a goal |
 | `today.py` | Today's tasks, the next task, the overdue list, ticking off, streaks and statistics |
+| `quotes.py` | Short habit quotes; one is shown on the home page after logging out |
 | `templates/` | Jinja HTML pages; `base.html` is the shared layout |
 | `static/style.css` | All styling and animations |
 | `static/images/hero.jpg` | Home page image |
+| `tests/` | Automated tests (pytest) |
+| `.github/workflows/tests.yml` | Runs the tests on GitHub Actions |
 
 ## Security
 
