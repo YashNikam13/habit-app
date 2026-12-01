@@ -2,7 +2,7 @@ import os
 
 from dotenv import load_dotenv
 from flask import Flask, render_template, session
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import auth
 import db
@@ -41,7 +41,36 @@ def create_app():
             quote = QUOTES[index]
         return render_template("home.html", quote=quote)
 
+    register_error_pages(app)
     return app
+
+
+ERRORS = {
+    400: ("Something went wrong with that request",
+          "The form or link didn't send what the app expected. Please go back and try again."),
+    404: ("Page not found",
+          "That page doesn't exist, or it belongs to another account."),
+    405: ("That didn't work",
+          "This page can't be opened that way. Please use the buttons in the app."),
+    500: ("Something went wrong on our side",
+          "Sorry, the app hit an unexpected problem. Please try again in a moment."),
+}
+
+
+def register_error_pages(app):
+    def show(code):
+        title, message = ERRORS[code]
+        return render_template("error.html", code=code, title=title, message=message), code
+
+    for code in ERRORS:
+        app.register_error_handler(code, lambda error, code=code: show(code))
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(error):
+        return render_template(
+            "error.html", code=400, title="This form has expired",
+            message="For your safety, forms only work for a limited time. "
+                    "Please go back, refresh the page and try again."), 400
 
 
 app = create_app()

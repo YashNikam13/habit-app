@@ -11,6 +11,10 @@ from quotes import random_quote_index
 
 ph = PasswordHasher()
 
+# After this many wrong passwords in a row, the account is locked for a while.
+MAX_FAILED_LOGINS = 5
+LOCK_MINUTES = 15
+
 bp = Blueprint("auth", __name__)
 
 
@@ -71,7 +75,12 @@ def login():
     if request.method == "POST":
         username = request.form["username"].strip()
         password = request.form["password"]
-        user = query("SELECT * FROM users WHERE username = %s", (username,), one=True)
+        user = query("SELECT *, locked_until > now() AS locked FROM users WHERE username = %s",
+                     (username,), one=True)
+
+        if user is not None and user["locked"]:
+            flash(f"Too many wrong passwords. Please try again in {LOCK_MINUTES} minutes.")
+            return render_template("auth/login.html")
 
         try:
             password_ok = user is not None and ph.verify(user["password_hash"], password)
@@ -79,14 +88,28 @@ def login():
             password_ok = False
 
         if not password_ok:
+            if user is not None:
+                record_failed_login(user)
             flash("Wrong username or password.")
         else:
+            execute("UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = %s",
+                    (user["id"],))
             session.clear()
             session["user_id"] = user["id"]
             flash(f"Welcome back, {user['username']}!")
             return redirect(url_for("today.index"))
 
     return render_template("auth/login.html")
+
+
+def record_failed_login(user):
+    failed = user["failed_logins"] + 1
+    if failed >= MAX_FAILED_LOGINS:
+        execute("UPDATE users SET failed_logins = 0, "
+                "locked_until = now() + make_interval(mins => %s) WHERE id = %s",
+                (LOCK_MINUTES, user["id"]))
+    else:
+        execute("UPDATE users SET failed_logins = %s WHERE id = %s", (failed, user["id"]))
 
 
 @bp.route("/logout", methods=["POST"])
@@ -121,3 +144,22 @@ def profile():
             return redirect(url_for("auth.profile"))
 
     return render_template("auth/profile.html")
+
+
+@bp.route("/profile/delete", methods=["POST"])
+@login_required
+def delete_account():
+    """Delete the user and, through ON DELETE CASCADE, all of their data."""
+    try:
+        password_ok = ph.verify(g.user["password_hash"], request.form["password"])
+    except VerifyMismatchError:
+        password_ok = False
+
+    if not password_ok:
+        flash("Wrong password. Your account has not been deleted.")
+        return redirect(url_for("auth.profile"))
+
+    execute("DELETE FROM users WHERE id = %s", (g.user["id"],))
+    session.clear()
+    flash("Your account and all your data have been deleted.")
+    return redirect(url_for("home"))

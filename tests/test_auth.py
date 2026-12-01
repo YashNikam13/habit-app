@@ -81,3 +81,73 @@ def test_logging_out_shows_a_quote_once(user):
     assert any(text in page for text, author in QUOTES)
     page = user.get("/").data.decode()
     assert not any(text in page for text, author in QUOTES)
+
+
+def wrong_login(client):
+    return client.post("/login", data={"username": "ann", "password": "wrongpass1"},
+                       follow_redirects=True)
+
+
+def test_account_locks_after_five_wrong_passwords(user, db):
+    user.post("/logout")
+    for _ in range(5):
+        wrong_login(user)
+    response = user.post("/login", data={"username": "ann", "password": "password1"},
+                         follow_redirects=True)
+    assert b"Too many wrong passwords" in response.data
+    assert b"Welcome back" not in response.data
+
+
+def test_lock_ends_after_the_wait(user, db):
+    user.post("/logout")
+    for _ in range(5):
+        wrong_login(user)
+    from db import execute
+    with user.application.app_context():
+        execute("UPDATE users SET locked_until = now() - interval '1 minute'")
+    response = user.post("/login", data={"username": "ann", "password": "password1"},
+                         follow_redirects=True)
+    assert b"Welcome back, ann!" in response.data
+
+
+def test_correct_login_resets_the_count(user, db):
+    user.post("/logout")
+    for _ in range(4):
+        wrong_login(user)
+    user.post("/login", data={"username": "ann", "password": "password1"})
+    assert db("SELECT failed_logins FROM users", one=True)["failed_logins"] == 0
+
+
+def test_delete_account_needs_the_right_password(user, db):
+    response = user.post("/profile/delete", data={"password": "wrongpass1"},
+                         follow_redirects=True)
+    assert b"has not been deleted" in response.data
+    assert len(db("SELECT * FROM users")) == 1
+
+
+def test_delete_account_removes_all_data(user, db):
+    from test_features import add_goal, add_habit, add_intention
+    add_goal(user)
+    add_habit(user)
+    add_intention(user)
+    user.post("/today/habit/1/done")
+    response = user.post("/profile/delete", data={"password": "password1"},
+                         follow_redirects=True)
+    assert b"all your data have been deleted" in response.data
+    for table in ["users", "goals", "habits", "intentions", "habit_completions"]:
+        assert db(f"SELECT * FROM {table}") == []
+    assert user.get("/today/").status_code == 302
+
+
+def test_missing_page_shows_friendly_404(user):
+    response = user.get("/goals/999/edit")
+    assert response.status_code == 404
+    assert b"Page not found" in response.data
+    assert b"Back to today" in response.data
+
+
+def test_expired_form_shows_friendly_message(app, client):
+    app.config["WTF_CSRF_ENABLED"] = True
+    response = client.post("/login", data={"username": "ann", "password": "password1"})
+    assert response.status_code == 400
+    assert b"This form has expired" in response.data

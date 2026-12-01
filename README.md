@@ -8,12 +8,14 @@ I built it for my MSc project as a rebuild of my earlier HIT (Habit and Intentio
 
 ## Features
 
-- You can sign up, log in, log out and edit your details. Passwords are hashed with Argon2.
+- You can sign up, log in, log out and edit your details. Passwords are hashed with Argon2. Logging out shows a short quote about habits.
+- You can delete your account, which permanently removes all your data.
 - Goals can be added, edited and deleted, each with an optional description and target date. Every goal lists its linked habits and intentions, with a progress bar showing how many of its intentions are done.
 - Intentions are one-off tasks. Each one belongs to a goal and has a due date and an optional time.
 - Habits repeat every day or once a week at a set time. A habit can be linked to a goal and can have a cue such as "After breakfast", based on the idea of implementation intentions.
 - The Today page lists the day's tasks in time order with the next one highlighted. You can tick tasks off (and untick them), follow a progress bar for the day, and see missed intentions in an Overdue section.
 - For each habit, the app shows your current streak, your best streak and your completion rate over the last 30 days.
+- Errors such as a missing page show a friendly page in the app's style.
 - The layout works on phones, the animations are kept subtle, and the app respects the "reduce motion" accessibility setting.
 
 ## Built with
@@ -61,6 +63,10 @@ You'll need Python 3.10 or newer, PostgreSQL and Git. The commands below are for
    ```powershell
    python -m flask --app app init-db
    ```
+   If you already have the tables from an older version, run this instead. It adds any new columns and keeps your data:
+   ```powershell
+   python -m flask --app app upgrade-db
+   ```
 
 6. Start the app, then open http://127.0.0.1:5000 in your browser:
    ```powershell
@@ -84,13 +90,14 @@ GitHub Actions also runs every test on each push and pull request, using a fresh
 | `app.py` | Creates the Flask app, loads settings, and registers the blueprints and the home page |
 | `db.py` | Database connection, the `query` and `execute` helpers, and the `init-db` command |
 | `schema.sql` | The five tables: users, goals, intentions, habits, habit_completions |
+| `upgrade.sql` | Adds newer columns to an existing database without deleting data |
 | `auth.py` | Sign up, log in, log out, edit details, and the `login_required` check |
 | `goals.py` | Goals list with linked items and progress; add, edit, delete |
 | `habits.py` | Add, edit and delete habits, with frequency, time, goal and cue |
 | `intentions.py` | Add, edit and delete intentions, each tied to a goal |
 | `today.py` | Today's tasks, the next task, the overdue list, ticking off, streaks and statistics |
 | `quotes.py` | Short habit quotes; one is shown on the home page after logging out |
-| `templates/` | Jinja HTML pages; `base.html` is the shared layout |
+| `templates/` | Jinja HTML pages; `base.html` is the shared layout and `error.html` the error page |
 | `static/style.css` | All styling and animations |
 | `static/images/hero.jpg` | Home page image |
 | `tests/` | Automated tests (pytest) |
@@ -104,6 +111,8 @@ GitHub Actions also runs every test on each push and pull request, using a fresh
 - Deleting, ticking off and logging out go through POST forms, not links.
 - Every form carries a CSRF token (Flask-WTF), so other websites can't submit forms on a user's behalf.
 - The app refuses to start without a `SECRET_KEY`, so login cookies can't be signed with a guessable default.
+- After 5 wrong passwords in a row, an account is locked for 15 minutes, which slows down password guessing.
+- Deleting an account needs the password and removes all of the user's data (GDPR right to erasure).
 - Secrets are kept in `.env`, which is excluded from Git.
 
 ## Credits

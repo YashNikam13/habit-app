@@ -593,6 +593,31 @@ button:active {
   color: var(--muted);
 }
 
+.error-page {
+  text-align: center;
+  padding: 40px 16px;
+}
+
+.error-code {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: bold;
+  color: var(--lavender);
+}
+
+.danger-zone {
+  margin-top: 40px;
+  border-color: #c0392b;
+}
+
+.danger-zone h2 {
+  color: #c0392b;
+}
+
+button.danger-button {
+  background: #c0392b;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

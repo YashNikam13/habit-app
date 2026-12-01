@@ -9,7 +9,9 @@ CREATE TABLE users (
     username      VARCHAR(50)  NOT NULL UNIQUE,
     email         VARCHAR(255) NOT NULL UNIQUE,
     password_hash TEXT         NOT NULL,
-    full_name     VARCHAR(100)
+    full_name     VARCHAR(100),
+    failed_logins INTEGER      NOT NULL DEFAULT 0,
+    locked_until  TIMESTAMPTZ
 );
 
 CREATE TABLE goals (
