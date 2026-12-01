@@ -3,12 +3,14 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, render_template, session
 from flask_wtf.csrf import CSRFError, CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 import auth
 import db
 import goals
 import habits
 import intentions
+import phone
 import today
 from quotes import QUOTES
 
@@ -25,6 +27,19 @@ def create_app():
     app.config["DATABASE_URL"] = os.environ.get(
         "DATABASE_URL", "postgresql://habit:habit@localhost:5432/habit_app")
 
+    # Login cookies can't be read by JavaScript and aren't sent with requests
+    # started by other websites.
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+    # PRODUCTION=1 is set on the hosting service. The app then sits behind the
+    # host's HTTPS proxy, so it trusts the proxy's headers and only sends the
+    # login cookie over HTTPS.
+    if os.environ.get("PRODUCTION") == "1":
+        app.config["SESSION_COOKIE_SECURE"] = True
+        app.config["PREFERRED_URL_SCHEME"] = "https"
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     csrf.init_app(app)
     db.init_app(app)
     app.register_blueprint(auth.bp)
@@ -32,6 +47,7 @@ def create_app():
     app.register_blueprint(habits.bp)
     app.register_blueprint(intentions.bp)
     app.register_blueprint(today.bp)
+    app.register_blueprint(phone.bp)
 
     @app.route("/")
     def home():

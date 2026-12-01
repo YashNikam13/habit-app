@@ -1,0 +1,22 @@
+# Optional: lets Render create the web service and database in one step
+# (Render dashboard -> New -> Blueprint -> pick this repository).
+services:
+  - type: web
+    name: habit-tracker
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app app setup-db && gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13"
+      - key: PRODUCTION
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: habit-tracker-db
+          property: connectionString
+
+databases:
+  - name: habit-tracker-db

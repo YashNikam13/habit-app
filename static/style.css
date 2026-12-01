@@ -679,6 +679,32 @@ button.confirm-ok.danger {
   background: #c0392b;
 }
 
+.qr-card {
+  text-align: center;
+}
+
+.qr svg {
+  max-width: 240px;
+  height: auto;
+  background: white;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.qr-url {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+}
+
+.site-footer {
+  text-align: center;
+  padding: 24px 16px 40px;
+}
+
+.site-footer a {
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

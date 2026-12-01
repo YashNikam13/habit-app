@@ -16,6 +16,7 @@ I built it for my MSc project as a rebuild of my earlier HIT (Habit and Intentio
 - The Today page lists the day's tasks in time order with the next one highlighted. You can tick tasks off (and untick them), follow a progress bar for the day, and see missed intentions in an Overdue section.
 - For each habit, the app shows your current streak, your best streak and your completion rate over the last 30 days.
 - Errors such as a missing page show a friendly page in the app's style.
+- An "Open on your phone" page shows a QR code that opens the app on a phone.
 - The layout works on phones, the animations are kept subtle, and the app respects the "reduce motion" accessibility setting.
 
 ## Built with
@@ -73,6 +74,25 @@ You'll need Python 3.10 or newer, PostgreSQL and Git. The commands below are for
    python -m flask --app app run
    ```
 
+## Using it on your phone
+
+Every page links to **Open on your phone** (`/phone`), which shows a QR code. Once the app is online, the code points to its public address. While it runs on your own computer, it points to the computer's Wi-Fi address instead; for that to work:
+
+1. Connect the phone to the same Wi-Fi as the computer.
+2. Start the app so other devices can reach it. Don't use `--debug` here, because the debugger must never be reachable from other devices:
+   ```powershell
+   python -m flask --app app run --host 0.0.0.0
+   ```
+3. If Windows asks whether to allow Python on the network, allow it for private networks only.
+
+## Putting it online
+
+The app is ready for hosting services such as Render:
+
+- `gunicorn` runs it in production (`Procfile`, and `render.yaml` for Render's Blueprint option).
+- On start-up, `flask --app app setup-db` creates the tables on a new database, or applies `upgrade.sql` to an existing one. It never deletes data.
+- Set `SECRET_KEY`, `DATABASE_URL` and `PRODUCTION=1` on the host. With `PRODUCTION=1`, the app trusts the host's HTTPS proxy and only sends the login cookie over HTTPS.
+
 ## Running the tests
 
 The tests use a separate database, `habit_app_test`, so your own data is never touched. Create it once (with the same user as above), then run:
@@ -97,11 +117,13 @@ GitHub Actions also runs every test on each push and pull request, using a fresh
 | `intentions.py` | Add, edit and delete intentions, each tied to a goal |
 | `today.py` | Today's tasks, the next task, the overdue list, ticking off, streaks and statistics |
 | `quotes.py` | Short habit quotes; one is shown on the home page after logging out |
+| `phone.py` | The Open on your phone page with its QR code |
 | `templates/` | Jinja HTML pages; `base.html` is the shared layout and `error.html` the error page |
 | `static/style.css` | All styling and animations |
 | `static/images/hero.jpg` | Home page image |
 | `tests/` | Automated tests (pytest) |
 | `.github/workflows/tests.yml` | Runs the tests on GitHub Actions |
+| `Procfile`, `render.yaml` | How a hosting service starts the app |
 
 ## Security
 
@@ -113,6 +135,7 @@ GitHub Actions also runs every test on each push and pull request, using a fresh
 - The app refuses to start without a `SECRET_KEY`, so login cookies can't be signed with a guessable default.
 - After 5 wrong passwords in a row, an account is locked for 15 minutes, which slows down password guessing.
 - Deleting an account needs the password and removes all of the user's data (GDPR right to erasure).
+- Login cookies are HttpOnly and SameSite=Lax, and HTTPS-only when hosted.
 - Secrets are kept in `.env`, which is excluded from Git.
 
 ## Credits

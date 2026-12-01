@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Open on your phone</h1>
+<p>Scan this code with your phone's camera to open Habit Tracker there.</p>
+
+{% if qr_svg %}
+  <div class="card qr-card">
+    <div class="qr" role="img" aria-label="QR code for {{ url }}">{{ qr_svg | safe }}</div>
+    <p class="muted">Or type this address:</p>
+    <p class="qr-url">{{ url }}</p>
+  </div>
+{% endif %}
+
+{% if local %}
+  <div class="card">
+    <h2>The app is running on this computer</h2>
+    {% if not url %}
+      <p>This computer doesn't seem to be on a network, so a phone can't reach it.
+         Connect to Wi-Fi and reload this page.</p>
+    {% endif %}
+    <p>For the code to work on your phone:</p>
+    <ol>
+      <li>Connect your phone to the <strong>same Wi-Fi</strong> as this computer.</li>
+      <li>Start the app so other devices can reach it (without <code>--debug</code>):
+        <pre>python -m flask --app app run --host 0.0.0.0</pre></li>
+      <li>If Windows asks whether to allow Python on the network, allow it for
+          <strong>private networks</strong> only.</li>
+    </ol>
+    <p class="muted">Once the app is online, this page shows its public address instead,
+       and none of these steps are needed.</p>
+  </div>
+{% endif %}
+{% endblock %}

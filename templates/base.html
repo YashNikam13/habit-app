@@ -38,6 +38,10 @@
     {% block content %}{% endblock %}
   </main>
 
+  <footer class="site-footer">
+    <a href="{{ url_for('phone.show') }}">📱 Open on your phone</a>
+  </footer>
+
   <dialog class="confirm-dialog" aria-labelledby="confirm-title">
     <form method="dialog">
       <p class="confirm-icon" aria-hidden="true"></p>
