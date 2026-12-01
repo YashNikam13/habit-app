@@ -1,0 +1,8 @@
+{% from "zeus/_character.html" import zeus %}
+{# A small Zeus with a speech bubble, for empty lists. #}
+{% macro zeus_says(look, uid) %}
+<div class="zeus-says">
+  {{ zeus(look, 52, uid) }}
+  <p>{{ caller() }}</p>
+</div>
+{% endmacro %}

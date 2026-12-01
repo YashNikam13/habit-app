@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% from "zeus/_says.html" import zeus_says %}
+{% from "_icons.html" import icon %}
 {% from "zeus/_character.html" import zeus %}
 {% block content %}
 {% set done_count = tasks | selectattr("done") | list | length %}
@@ -9,7 +11,8 @@
     {{ zeus(zeus_look, 72, "today") }}
     <span>⚡ {{ bolts }}</span>
   </a>
-  <h1>Today, {{ today.strftime('%A %d %B') }}</h1>
+  <p class="eyebrow">Today's plan</p>
+  <h1>{{ today.strftime('%A %d %B') }}</h1>
   {% if total %}
     <p>{{ done_count }} of {{ total }} done</p>
     <div class="progress">
@@ -46,10 +49,10 @@
       <span class="time">{{ task.time.strftime('%H:%M') if task.time else 'Any time' }}</span>
       <span>{{ task.title }}{% if task.cue %} <small class="cue">· {{ task.cue }}</small>{% endif %}</span>
       <span class="tag">{{ "Habit" if task.kind == "habit" else "Intention" }}</span>
-      {% if task.streak %}<span class="streak">🔥 {{ task.streak }} in a row</span>{% endif %}
+      {% if task.streak %}<span class="streak">{{ icon("streak", 15) }} {{ task.streak }} in a row</span>{% endif %}
     </li>
   {% else %}
-    <li>Nothing is due today.</li>
+    <li class="empty-zeus">{% call zeus_says(zeus_look, "e-due") %}A quiet day! Add a habit or an intention below, or enjoy the rest.{% endcall %}</li>
   {% endfor %}
 </ul>
 {% if overdue %}
@@ -76,7 +79,7 @@
 <ul class="list">
   {% for habit in habits %}
     <li class="item item-habit" style="--i: {{ loop.index0 }}">
-      <span class="icon">{{ "🔁" if habit.frequency == "daily" else "📅" }}</span>
+      <span class="icon">{{ icon("habit" if habit.frequency == "daily" else "weekly", 22) }}</span>
       <div class="item-main">
         <strong>{{ habit.title }}</strong>
           {% if habit.cue %}<span class="cue">{{ habit.cue }}</span>{% endif %}
@@ -87,8 +90,8 @@
       </div>
            {% if habit.best %}
         <div class="stats">
-          <span class="streak">🔥 {{ habit.streak }}</span>
-          <span class="stat" title="Longest streak">🏆 {{ habit.best }}</span>
+          <span class="streak" title="Current streak">{{ icon("streak", 15) }} {{ habit.streak }}</span>
+          <span class="stat" title="Longest streak">{{ icon("best", 15) }} {{ habit.best }}</span>
           <span class="stat" title="Done in the last 30 days">{{ habit.rate }}%</span>
         </div>
       {% endif %}
@@ -104,7 +107,7 @@
       </div>
     </li>
   {% else %}
-    <li class="empty">No habits yet. Add one to start a streak.</li>
+    <li class="empty-zeus">{% call zeus_says(zeus_look, "e-habits") %}No habits yet? Start with one small thing, like "After I brush my teeth, I will stretch for 2 minutes."{% endcall %}</li>
   {% endfor %}
 </ul>
 
@@ -116,7 +119,7 @@
 <ul class="list">
   {% for intention in intentions %}
     <li class="item item-intention {{ 'done' if intention.done }}" style="--i: {{ loop.index0 }}">
-      <span class="icon">🎯</span>
+      <span class="icon">{{ icon("intention", 22) }}</span>
       <div class="item-main">
         <strong>{{ intention.title }}</strong>
         <span class="pill">
@@ -135,7 +138,7 @@
       </div>
     </li>
   {% else %}
-    <li class="empty">No intentions yet. Add a one-off task for one of your goals.</li>
+    <li class="empty-zeus">{% call zeus_says(zeus_look, "e-intentions") %}No intentions yet. What is one small step you could take this week towards a goal?{% endcall %}</li>
   {% endfor %}
 </ul>
 {% endblock %}

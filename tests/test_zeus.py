@@ -110,3 +110,17 @@ def test_wardrobe_needs_login(client):
 def test_zeus_appears_on_today_and_in_the_guide(user):
     assert b"zeus-figure" in user.get("/today/").data
     assert b"zeus-figure" in user.get("/welcome/").data
+
+
+def test_empty_lists_show_zeus_with_a_tip(user):
+    today = user.get("/today/").get_data(as_text=True)
+    assert today.count('class="zeus-says"') == 3
+    assert "No habits yet? Start with one small thing" in today
+    goals = user.get("/goals/").get_data(as_text=True)
+    assert "Every journey starts with a destination." in goals
+
+
+def test_icons_replace_emoji(user):
+    page = user.get("/").get_data(as_text=True)
+    assert 'class="ico ico-goal"' in page
+    assert "🏔️" not in page

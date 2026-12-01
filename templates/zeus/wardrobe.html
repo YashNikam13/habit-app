@@ -1,16 +1,18 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% from "zeus/_character.html" import zeus %}
 {% block content %}
 <section class="wardrobe-head card">
   <div class="wardrobe-hero">{{ zeus(look, 160, "hero") }}</div>
   <div>
+    <p class="eyebrow">Rewards</p>
     <h1>Zeus's Wardrobe</h1>
     <p class="bolt-balance">⚡ <strong>{{ wallet.balance }}</strong> bolts to spend</p>
     <p class="muted">Earn bolts by getting things done:</p>
     <ul class="earn-rules">
-      <li>🔁 <strong>+{{ rules[0] }}</strong> for each habit you tick off</li>
-      <li>🎯 <strong>+{{ rules[1] }}</strong> for each intention you finish</li>
-      <li>🔥 <strong>+{{ rules[2] }}</strong> bonus for every {{ rules[3] }} in a row</li>
+      <li>{{ icon("habit", 16) }} <strong>+{{ rules[0] }}</strong> for each habit you tick off</li>
+      <li>{{ icon("intention", 16) }} <strong>+{{ rules[1] }}</strong> for each intention you finish</li>
+      <li>{{ icon("streak", 16) }} <strong>+{{ rules[2] }}</strong> bonus for every {{ rules[3] }} in a row</li>
     </ul>
     <p class="muted small">So far: {{ wallet.habits }} habit ticks, {{ wallet.intentions }} intentions,
       {{ wallet.streaks }} streak bonus{{ "es" if wallet.streaks != 1 }} · {{ wallet.earned }} earned, {{ wallet.spent }} spent.

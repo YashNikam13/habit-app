@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% from "zeus/_character.html" import zeus %}
 {% block content %}
 <section class="home-hero">
@@ -11,6 +12,7 @@
   <div class="home-hero-inner">
     <div class="home-pitch">
       <div class="home-zeus">{{ zeus(zeus_look if g.user else default_look, 200, "home") }}</div>
+      <p class="eyebrow">Goals · Intentions · Habits</p>
       <h1>Turn big goals into small daily wins.</h1>
       <p>Plan your first steps, build habits that stick, and earn <strong>⚡ bolts</strong>
          to dress up Zeus, king of the gods.</p>
@@ -52,20 +54,21 @@
 </section>
 
 <section class="home-section">
+  <p class="eyebrow">Step by step</p>
   <h2>How it works</h2>
   <div class="cards">
     <div class="card how">
-      <p class="how-icon">🏔️</p>
+      <p class="how-icon">{{ icon("goal", 36) }}</p>
       <h3>Set a goal</h3>
       <p>Your destination, like running a half marathon.</p>
     </div>
     <div class="card how">
-      <p class="how-icon">🎯</p>
+      <p class="how-icon">{{ icon("intention", 36) }}</p>
       <h3>Plan the steps</h3>
       <p>One-off intentions that move you forward, each with a due date.</p>
     </div>
     <div class="card how">
-      <p class="how-icon">🔁</p>
+      <p class="how-icon">{{ icon("habit", 36) }}</p>
       <h3>Build habits</h3>
       <p>"After I have breakfast, I will go for a run." If-then plans make habits stick.</p>
     </div>
@@ -73,6 +76,7 @@
 </section>
 
 <section class="home-section">
+  <p class="eyebrow">Rewards</p>
   <h2>Earn bolts, dress up Zeus</h2>
   <p class="muted">+{{ rules[0] }} for every habit, +{{ rules[1] }} for every intention, and a
      +{{ rules[2] }} bonus for 7 in a row. Spend them on robes, crowns, bolts and companions.</p>

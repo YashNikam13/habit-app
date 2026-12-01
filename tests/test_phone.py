@@ -21,7 +21,7 @@ def test_local_app_uses_the_wifi_address_and_explains_the_steps(client, monkeypa
 def test_local_app_without_a_network_says_so(client, monkeypatch):
     monkeypatch.setattr(phone, "lan_ip", lambda: None)
     page = client.get("/phone", base_url="http://localhost:5000").get_data(as_text=True)
-    assert "<svg" not in page
+    assert "QR code for" not in page
     assert "doesn't seem to be on a network" in page
 
 

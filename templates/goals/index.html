@@ -1,7 +1,12 @@
 {% extends "base.html" %}
+{% from "zeus/_says.html" import zeus_says %}
+{% from "_icons.html" import icon %}
 {% block content %}
 <div class="section-head">
-  <h1>Your goals</h1>
+  <div>
+    <p class="eyebrow">Where you're heading</p>
+    <h1>Your goals</h1>
+  </div>
   <a class="button small" href="{{ url_for('goals.create') }}">+ Add a goal</a>
 </div>
 
@@ -24,7 +29,7 @@
         <h3>Habits</h3>
         <ul>
           {% for habit in goal.habits %}
-            <li>🔁 {{ habit.title }} <span class="muted">({{ habit.frequency }})</span></li>
+            <li>{{ icon("habit", 16) }} {{ habit.title }} <span class="muted">({{ habit.frequency }})</span></li>
           {% else %}
             <li class="muted">No habits linked yet</li>
           {% endfor %}
@@ -34,7 +39,7 @@
         <h3>Intentions</h3>
         <ul>
           {% for intention in goal.intentions %}
-            <li class="{{ 'done' if intention.done }}">🎯 <span>{{ intention.title }}</span> <span class="muted">due {{ intention.due_date.strftime('%d %b') }}</span></li>
+            <li class="{{ 'done' if intention.done }}">{{ icon("intention", 16) }} <span>{{ intention.title }}</span> <span class="muted">due {{ intention.due_date.strftime('%d %b') }}</span></li>
           {% else %}
             <li class="muted">No intentions yet</li>
           {% endfor %}
@@ -54,6 +59,6 @@
     </div>
   </div>
 {% else %}
-  <p class="card">You have no goals yet. Add one to get started.</p>
+  {% call zeus_says(zeus_look, "e-goals") %}Every journey starts with a destination. What would you like to achieve in the next few months?{% endcall %}
 {% endfor %}
 {% endblock %}

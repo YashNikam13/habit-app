@@ -9,6 +9,47 @@
   --silver: #ddd2c1;
   --text: #2e2420;
   --muted: #6b5e58;
+  /* Condensed display font for headings. These are fonts already on most
+     devices (Windows, Android, macOS/iOS), so no font is downloaded. */
+  --display: "Bahnschrift SemiCondensed", "Bahnschrift", "Roboto Condensed", "Avenir Next Condensed",
+             "Arial Narrow", sans-serif-condensed, system-ui, sans-serif;
+}
+
+h1,
+h2,
+.brand {
+  font-family: var(--display);
+  font-stretch: condensed;
+  letter-spacing: 0.01em;
+}
+
+h1 {
+  font-size: 2.1rem;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lavender);
+}
+
+.today-head .eyebrow,
+.home-hero .eyebrow {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.ico {
+  display: inline-block;
+  vertical-align: -0.2em;
+  flex: none;
+}
+
+.how-icon {
+  color: var(--burgundy);
 }
 
 body {
@@ -1158,6 +1199,36 @@ button.hero-button {
     width: 150px;
     height: 150px;
   }
+}
+
+.tasks li.empty-zeus,
+.list li.empty-zeus {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  list-style: none;
+}
+
+.zeus-says {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: white;
+  border: 1px dashed var(--silver);
+  border-radius: 12px;
+}
+
+.zeus-says .zeus-figure {
+  flex: none;
+  box-shadow: 0 0 0 3px var(--cream);
+}
+
+.zeus-says p {
+  margin: 0;
+  color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
