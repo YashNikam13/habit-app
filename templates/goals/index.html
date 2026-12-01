@@ -45,7 +45,9 @@
     <div class="item-actions">
       <a class="action" href="{{ url_for('goals.edit', goal_id=goal.id) }}">Edit</a>
       <form method="post" action="{{ url_for('goals.delete', goal_id=goal.id) }}"
-            onsubmit="return confirm('Delete this goal and its intentions?')">
+            data-confirm-danger data-confirm-icon="🗑️" data-confirm-title="Delete this goal?"
+            data-confirm-message="Its intentions will be deleted too. Linked habits are kept."
+            data-confirm-ok="Delete">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="action danger">Delete</button>
       </form>

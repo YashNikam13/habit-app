@@ -15,7 +15,9 @@
   <p>This permanently deletes your account and all your goals, habits, intentions and streaks.
      It can't be undone.</p>
   <form method="post" action="{{ url_for('auth.delete_account') }}" class="form"
-        onsubmit="return confirm('Delete your account and all your data? This cannot be undone.')">
+        data-confirm-danger data-confirm-icon="⚠️" data-confirm-title="Delete your account?"
+        data-confirm-message="All your goals, habits, intentions and streaks will be deleted. This can't be undone."
+        data-confirm-ok="Delete my account">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Type your password to confirm <input name="password" type="password" required></label>
     <button class="danger-button">Delete my account</button>

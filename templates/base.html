@@ -15,7 +15,9 @@
         <a href="{{ url_for('goals.index') }}">Goals</a>
         <a href="{{ url_for('auth.profile') }}">{{ g.user.username }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline"
-              onsubmit="return confirm('Are you sure you want to log out?')">
+              data-confirm-icon="👋" data-confirm-title="Log out?"
+              data-confirm-message="You'll need to log in again to see your habits."
+              data-confirm-ok="Log out" data-confirm-cancel="Stay">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="link">Log out</button>
         </form>
@@ -35,5 +37,18 @@
   <main>
     {% block content %}{% endblock %}
   </main>
+
+  <dialog class="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <p class="confirm-icon" aria-hidden="true"></p>
+      <h2 id="confirm-title"></h2>
+      <p class="confirm-message"></p>
+      <div class="confirm-actions">
+        <button value="cancel" class="confirm-cancel" autofocus>Cancel</button>
+        <button value="ok" class="confirm-ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="{{ url_for('static', filename='confirm.js') }}"></script>
 </body>
 </html>
