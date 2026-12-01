@@ -2,6 +2,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from auth import login_required
 from db import execute, query
+from goals import owned_goal_id
 
 bp = Blueprint("habits", __name__, url_prefix="/habits")
 
@@ -21,7 +22,7 @@ def read_form():
     cue = request.form["cue"].strip() or None
     frequency = request.form["frequency"]
     time_of_day = request.form["time_of_day"]
-    goal_id = request.form["goal_id"] or None
+    goal_id = owned_goal_id(request.form["goal_id"])
     day_of_week = request.form["day_of_week"] if frequency == "weekly" else None
     return title, cue, frequency, day_of_week, time_of_day, goal_id
 
@@ -36,6 +37,9 @@ def user_goals():
 def create():
     if request.method == "POST":
         title, cue, frequency, day_of_week, time_of_day, goal_id = read_form()
+        if not title:
+            flash("Please give the habit a name.")
+            return render_template("habits/form.html", habit=None, goals=user_goals(), days=DAYS)
         execute("INSERT INTO habits (user_id, title, cue, frequency, day_of_week, time_of_day, goal_id) "
                 "VALUES (%s, %s, %s, %s, %s, %s, %s)",
                 (g.user["id"], title, cue, frequency, day_of_week, time_of_day, goal_id))
@@ -50,6 +54,9 @@ def edit(habit_id):
     habit = get_habit(habit_id)
     if request.method == "POST":
         title, cue, frequency, day_of_week, time_of_day, goal_id = read_form()
+        if not title:
+            flash("Please give the habit a name.")
+            return render_template("habits/form.html", habit=habit, goals=user_goals(), days=DAYS)
         execute("UPDATE habits SET title = %s, cue = %s, frequency = %s, day_of_week = %s, "
                 "time_of_day = %s, goal_id = %s WHERE id = %s",
                 (title, cue, frequency, day_of_week, time_of_day, goal_id, habit_id))

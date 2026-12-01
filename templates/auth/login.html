@@ -2,6 +2,7 @@
 {% block content %}
 <h1>Log in</h1>
 <form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Username <input name="username" required></label>
   <label>Password <input name="password" type="password" required></label>
   <button>Log in</button>

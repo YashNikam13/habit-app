@@ -2,6 +2,7 @@
 {% block content %}
 <h1>{{ "Edit intention" if intention else "New intention" }}</h1>
 <form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Intention <input name="title" value="{{ intention.title if intention else '' }}" required></label>
 
   <label>Goal

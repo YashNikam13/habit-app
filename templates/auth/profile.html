@@ -2,6 +2,7 @@
 {% block content %}
 <h1>Your details</h1>
 <form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Username <input value="{{ g.user.username }}" disabled></label>
   <label>Email <input name="email" type="email" value="{{ g.user.email }}" required></label>
   <label>Full name <input name="full_name" value="{{ g.user.full_name or '' }}"></label>

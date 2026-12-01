@@ -3,6 +3,7 @@ import os
 import pytest
 
 os.environ["DATABASE_URL"] = "postgresql://habit:habit@localhost:5432/habit_app_test"
+os.environ.setdefault("SECRET_KEY", "test-secret-key")
 
 from app import create_app
 from db import execute, query
@@ -12,6 +13,8 @@ from db import execute, query
 def app():
     app = create_app()
     app.config["TESTING"] = True
+    # Tests post forms directly, so they skip the CSRF token. test_csrf_* turns it back on.
+    app.config["WTF_CSRF_ENABLED"] = False
     with app.app_context():
         with app.open_resource("schema.sql") as f:
             execute(f.read().decode("utf-8"))

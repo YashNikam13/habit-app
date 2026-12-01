@@ -14,7 +14,10 @@
         <a href="{{ url_for('today.index') }}">Today</a>
         <a href="{{ url_for('goals.index') }}">Goals</a>
         <a href="{{ url_for('auth.profile') }}">{{ g.user.username }}</a>
-        <a href="{{ url_for('auth.logout') }}">Log out</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="link">Log out</button>
+        </form>
       {% else %}
         <a href="{{ url_for('auth.login') }}">Log in</a>
         <a href="{{ url_for('auth.signup') }}">Sign up</a>

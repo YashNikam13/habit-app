@@ -35,6 +35,7 @@
     {% endif %}
     <li class="task-{{ task.kind }} {{ 'done' if task.done }}" style="--i: {{ loop.index0 }}">
       <form method="post" action="{{ action }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="tick">{{ "✓" if task.done else "" }}</button>
       </form>
       <span class="time">{{ task.time.strftime('%H:%M') if task.time else 'Any time' }}</span>
@@ -52,6 +53,7 @@
     {% for intention in overdue %}
       <li class="task-intention overdue" style="--i: {{ loop.index0 }}">
         <form method="post" action="{{ url_for('today.toggle_intention', intention_id=intention.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="tick"></button>
         </form>
         <span class="time">{{ intention.due_date.strftime('%d %b') }}</span>
@@ -89,6 +91,7 @@
         <a class="action" href="{{ url_for('habits.edit', habit_id=habit.id) }}">Edit</a>
         <form method="post" action="{{ url_for('habits.delete', habit_id=habit.id) }}"
               onsubmit="return confirm('Delete this habit?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="action danger">Delete</button>
         </form>
       </div>
@@ -117,6 +120,7 @@
         <a class="action" href="{{ url_for('intentions.edit', intention_id=intention.id) }}">Edit</a>
         <form method="post" action="{{ url_for('intentions.delete', intention_id=intention.id) }}"
               onsubmit="return confirm('Delete this intention?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="action danger">Delete</button>
         </form>
       </div>

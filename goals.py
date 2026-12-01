@@ -14,6 +14,22 @@ def get_goal(goal_id):
     return goal
 
 
+def owned_goal_id(goal_id):
+    """Return goal_id as an int if it is one of the current user's goals.
+
+    An empty value means "no goal" and returns None. Anything else aborts,
+    so a user cannot attach their habits or intentions to someone else's goal.
+    """
+    if not goal_id:
+        return None
+    try:
+        goal_id = int(goal_id)
+    except ValueError:
+        abort(400)
+    get_goal(goal_id)
+    return goal_id
+
+
 @bp.route("/")
 @login_required
 def index():
@@ -21,9 +37,11 @@ def index():
                   (g.user["id"],))
     for goal in goals:
         goal["habits"] = query("SELECT title, frequency FROM habits "
-                               "WHERE goal_id = %s ORDER BY title", (goal["id"],))
+                               "WHERE goal_id = %s AND user_id = %s ORDER BY title",
+                               (goal["id"], g.user["id"]))
         goal["intentions"] = query("SELECT title, due_date, done FROM intentions "
-                                   "WHERE goal_id = %s ORDER BY due_date", (goal["id"],))
+                                   "WHERE goal_id = %s AND user_id = %s ORDER BY due_date",
+                                   (goal["id"], g.user["id"]))
         goal["done_count"] = sum(1 for intention in goal["intentions"] if intention["done"])
     return render_template("goals/index.html", goals=goals)
 
@@ -35,6 +53,9 @@ def create():
         title = request.form["title"].strip()
         description = request.form["description"].strip()
         target_date = request.form["target_date"] or None
+        if not title:
+            flash("Please give the goal a title.")
+            return render_template("goals/form.html", goal=None)
         execute("INSERT INTO goals (user_id, title, description, target_date) "
                 "VALUES (%s, %s, %s, %s)",
                 (g.user["id"], title, description, target_date))
@@ -51,6 +72,9 @@ def edit(goal_id):
         title = request.form["title"].strip()
         description = request.form["description"].strip()
         target_date = request.form["target_date"] or None
+        if not title:
+            flash("Please give the goal a title.")
+            return render_template("goals/form.html", goal=goal)
         execute("UPDATE goals SET title = %s, description = %s, target_date = %s "
                 "WHERE id = %s",
                 (title, description, target_date, goal_id))

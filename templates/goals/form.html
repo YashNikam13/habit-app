@@ -2,6 +2,7 @@
 {% block content %}
 <h1>{{ "Edit goal" if goal else "New goal" }}</h1>
 <form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Title <input name="title" value="{{ goal.title if goal else '' }}" required></label>
   <label>Description <textarea name="description">{{ goal.description if goal else '' }}</textarea></label>
   <label>Target date <input name="target_date" type="date" value="{{ goal.target_date if goal and goal.target_date else '' }}"></label>

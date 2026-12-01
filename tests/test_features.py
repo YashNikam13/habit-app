@@ -80,8 +80,41 @@ def test_deleting_a_goal_deletes_its_intentions(user, db):
 
 def test_other_users_cannot_see_or_change_your_goals(user):
     add_goal(user)
-    user.get("/logout")
+    user.post("/logout")
     sign_up(user, username="bob")
     assert user.get("/goals/1/edit").status_code == 404
     assert user.post("/goals/1/delete").status_code == 404
     assert b"Run a half marathon" not in user.get("/goals/").data
+
+
+def test_cannot_link_a_habit_to_someone_elses_goal(user, db):
+    add_goal(user)
+    user.post("/logout")
+    sign_up(user, username="bob")
+    response = user.post("/habits/new", data={"title": "Sneaky", "cue": "", "frequency": "daily",
+                                              "day_of_week": "0", "time_of_day": "07:00",
+                                              "goal_id": "1"})
+    assert response.status_code == 404
+    assert db("SELECT * FROM habits") == []
+
+
+def test_cannot_add_an_intention_to_someone_elses_goal(user, db):
+    add_goal(user)
+    user.post("/logout")
+    sign_up(user, username="bob")
+    add_goal(user, title="Bob's goal")
+    response = user.post("/intentions/new", data={"title": "Sneaky", "goal_id": "1",
+                                                  "due_date": date.today().isoformat(),
+                                                  "due_time": ""})
+    assert response.status_code == 404
+    assert db("SELECT * FROM intentions") == []
+
+
+def test_blank_titles_are_rejected(user, db):
+    add_goal(user, title="   ")
+    assert db("SELECT * FROM goals") == []
+    add_goal(user)
+    add_habit(user, title="  ")
+    add_intention(user, title="  ")
+    assert db("SELECT * FROM habits") == []
+    assert db("SELECT * FROM intentions") == []

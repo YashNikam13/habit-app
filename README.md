@@ -21,6 +21,7 @@ I built it for my MSc project as a rebuild of my earlier HIT (Habit and Intentio
 | Backend | Python, Flask (blueprints, Jinja templates) |
 | Database | PostgreSQL, accessed with psycopg2 |
 | Passwords | argon2-cffi |
+| Form security | Flask-WTF (CSRF protection) |
 | Settings | python-dotenv (`.env` file) |
 | Frontend | HTML and CSS (no JavaScript framework) |
 
@@ -52,6 +53,7 @@ You'll need Python 3.10 or newer, PostgreSQL and Git. The commands below are for
    DATABASE_URL=postgresql://habit:habit@localhost:5432/habit_app
    SECRET_KEY=change-this-to-a-long-random-string
    ```
+   The app won't start without `SECRET_KEY`. To make a random one, run `python -c "import secrets; print(secrets.token_hex(32))"`.
 
 5. Create the tables. Be careful: this deletes any existing data.
    ```powershell
@@ -83,8 +85,10 @@ You'll need Python 3.10 or newer, PostgreSQL and Git. The commands below are for
 
 - Passwords are only ever stored as Argon2 hashes.
 - Every SQL query passes values through `%s` placeholders, which protects against SQL injection.
-- Users can only see and change their own data. Asking for anyone else's id returns 404 Not Found.
-- Deleting and ticking off go through POST forms, not links.
+- Users can only see and change their own data. Asking for anyone else's id returns 404 Not Found, and habits and intentions can only be linked to your own goals.
+- Deleting, ticking off and logging out go through POST forms, not links.
+- Every form carries a CSRF token (Flask-WTF), so other websites can't submit forms on a user's behalf.
+- The app refuses to start without a `SECRET_KEY`, so login cookies can't be signed with a guessable default.
 - Secrets are kept in `.env`, which is excluded from Git.
 
 ## Credits

@@ -4,7 +4,9 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
-from db import execute, query
+from psycopg2.errors import UniqueViolation
+
+from db import execute, get_db, query
 
 ph = PasswordHasher()
 
@@ -37,18 +39,24 @@ def signup():
         full_name = request.form["full_name"].strip()
         password = request.form["password"]
 
-        if len(password) < 8:
+        if not username or not email:
+            flash("Please fill in a username and an email.")
+        elif len(password) < 8:
             flash("Password must be at least 8 characters.")
         elif query("SELECT id FROM users WHERE username = %s OR email = %s",
                    (username, email), one=True):
             flash("That username or email is already taken.")
         else:
-            execute("INSERT INTO users (username, email, full_name, password_hash) "
-                    "VALUES (%s, %s, %s, %s)",
-                    (username, email, full_name, ph.hash(password)))
+            try:
+                execute("INSERT INTO users (username, email, full_name, password_hash) "
+                        "VALUES (%s, %s, %s, %s)",
+                        (username, email, full_name, ph.hash(password)))
+            except UniqueViolation:
+                # Someone took the name between our check and the insert.
+                get_db().rollback()
+                flash("That username or email is already taken.")
+                return render_template("auth/signup.html")
             user = query("SELECT id FROM users WHERE username = %s", (username,), one=True)
-            session.clear()
-            session["user_id"] = user["id"]
             session.clear()
             session["user_id"] = user["id"]
             flash(f"Welcome, {username}! Your account is ready.")
@@ -80,7 +88,7 @@ def login():
     return render_template("auth/login.html")
 
 
-@bp.route("/logout")
+@bp.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     flash("You have been logged out.")

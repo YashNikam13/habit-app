@@ -2,6 +2,7 @@
 {% block content %}
 <h1>{{ "Edit habit" if habit else "New habit" }}</h1>
 <form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Habit <input name="title" value="{{ habit.title if habit else '' }}" required></label>
   
   <label>Cue (optional): when will you do it?
