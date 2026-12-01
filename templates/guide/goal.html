@@ -1,0 +1,16 @@
+{% extends "guide/_layout.html" %}
+{% block speech %}
+  <p>First, your <strong>destination</strong>. What do you want to achieve in the next few months?</p>
+  <p class="muted">Specific goals work better than vague ones: <em>"Run 5 km without stopping"</em> beats <em>"Get fitter"</em>.</p>
+{% endblock %}
+{% block step %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>My goal <input name="title" placeholder="Run 5 km without stopping" required autofocus></label>
+    <label>Target date (optional) <input name="target_date" type="date"></label>
+    <div class="guide-actions">
+      <button>Next</button>
+      <a class="guide-skip" href="{{ url_for('guide.habit') }}">Skip this step</a>
+    </div>
+  </form>
+{% endblock %}

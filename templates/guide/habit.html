@@ -1,0 +1,18 @@
+{% extends "guide/_layout.html" %}
+{% block speech %}
+  <p>Now a <strong>habit</strong>{% if goal %} for <em>"{{ goal.title }}"</em>{% endif %}. Here's my secret: tie it to something you already do every day.</p>
+  <p class="muted">People who plan <em>when</em> they'll act are much more likely to follow through. This is called an if-then plan.</p>
+{% endblock %}
+{% block step %}
+  <form method="post" class="form if-then">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>After I… <input name="cue" placeholder="have breakfast" autofocus></label>
+    <label>I will… <input name="title" placeholder="go for a 10-minute run" required></label>
+    <label>Usually at <input name="time_of_day" type="time" value="08:00"></label>
+    <p class="muted small">This habit repeats every day. You can change that later.</p>
+    <div class="guide-actions">
+      <button>Next</button>
+      <a class="guide-skip" href="{{ url_for('guide.done') }}">Skip this step</a>
+    </div>
+  </form>
+{% endblock %}

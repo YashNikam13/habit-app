@@ -1,9 +1,14 @@
 {% extends "base.html" %}
+{% from "zeus/_character.html" import zeus %}
 {% block content %}
 {% set done_count = tasks | selectattr("done") | list | length %}
 {% set total = tasks | length %}
 
 <section class="today-head">
+  <a class="today-zeus" href="{{ url_for('zeus.wardrobe') }}" title="Zeus's Wardrobe">
+    {{ zeus(zeus_look, 72, "today") }}
+    <span>⚡ {{ bolts }}</span>
+  </a>
   <h1>Today, {{ today.strftime('%A %d %B') }}</h1>
   {% if total %}
     <p>{{ done_count }} of {{ total }} done</p>

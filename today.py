@@ -1,10 +1,11 @@
 from datetime import date, datetime, timedelta
 
-from flask import Blueprint, abort, g, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, url_for
 
 from auth import login_required
 from db import execute, query
 from habits import DAYS
+from zeus import HABIT_BOLTS, INTENTION_BOLTS
 
 bp = Blueprint("today", __name__, url_prefix="/today")
 
@@ -113,18 +114,24 @@ def toggle_habit(habit_id):
              (habit_id, today), one=True):
         execute("DELETE FROM habit_completions WHERE habit_id = %s AND done_on = %s",
                 (habit_id, today))
+        flash(f"Unticked: −{HABIT_BOLTS} ⚡ bolts")
     else:
         execute("INSERT INTO habit_completions (habit_id, done_on) VALUES (%s, %s)",
                 (habit_id, today))
+        flash(f"+{HABIT_BOLTS} ⚡ bolts earned!")
     return redirect(url_for("today.index"))
 
 
 @bp.route("/intention/<int:intention_id>/done", methods=["POST"])
 @login_required
 def toggle_intention(intention_id):
-    intention = query("SELECT id FROM intentions WHERE id = %s AND user_id = %s",
+    intention = query("SELECT id, done FROM intentions WHERE id = %s AND user_id = %s",
                       (intention_id, g.user["id"]), one=True)
     if intention is None:
         abort(404)
     execute("UPDATE intentions SET done = NOT done WHERE id = %s", (intention_id,))
+    if intention["done"]:
+        flash(f"Unticked: −{INTENTION_BOLTS} ⚡ bolts")
+    else:
+        flash(f"+{INTENTION_BOLTS} ⚡ bolts earned!")
     return redirect(url_for("today.index"))

@@ -65,7 +65,7 @@ def signup():
             session.clear()
             session["user_id"] = user["id"]
             flash(f"Welcome, {username}! Your account is ready.")
-            return redirect(url_for("today.index"))
+            return redirect(url_for("guide.intro"))
 
     return render_template("auth/signup.html")
 

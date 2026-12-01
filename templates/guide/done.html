@@ -1,0 +1,12 @@
+{% extends "guide/_layout.html" %}
+{% block speech %}
+  <p>⚡ <strong>You're all set!</strong></p>
+  <p>Each day, the <strong>Today</strong> page shows what's due. Tick things off to build your streak, and check <strong>Goals</strong> to see your progress.</p>
+  <p>Every task you finish earns <strong>⚡ bolts</strong>. Spend them in my <a href="{{ url_for('zeus.wardrobe') }}">wardrobe</a> to change how I look!</p>
+  <p class="muted">You can meet me again any time from your profile page.</p>
+{% endblock %}
+{% block step %}
+  <div class="guide-actions">
+    <a class="button" href="{{ url_for('today.index') }}">Go to Today</a>
+  </div>
+{% endblock %}

@@ -15,7 +15,7 @@ def test_setup_db_creates_tables_then_keeps_data(app, client):
     assert "upgraded" in runner.invoke(args=["setup-db"]).output
     assert count_users(app) == 1
     with app.app_context():
-        execute("DROP TABLE habit_completions, habits, intentions, goals, users")
+        execute("DROP TABLE zeus_outfit, zeus_owned, habit_completions, habits, intentions, goals, users")
     assert "created" in runner.invoke(args=["setup-db"]).output
     assert count_users(app) == 0
 

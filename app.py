@@ -8,10 +8,12 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 import auth
 import db
 import goals
+import guide
 import habits
 import intentions
 import phone
 import today
+import zeus
 from quotes import QUOTES
 
 load_dotenv()
@@ -48,6 +50,9 @@ def create_app():
     app.register_blueprint(intentions.bp)
     app.register_blueprint(today.bp)
     app.register_blueprint(phone.bp)
+    app.register_blueprint(guide.bp)
+    app.register_blueprint(zeus.bp)
+    zeus.init_app(app)
 
     @app.route("/")
     def home():
@@ -55,7 +60,16 @@ def create_app():
         index = session.pop("goodbye_quote", None)
         if isinstance(index, int) and 0 <= index < len(QUOTES):
             quote = QUOTES[index]
-        return render_template("home.html", quote=quote)
+        showcase = [
+            zeus.preset_look(robe="robe-purple", head="head-helmet", bolt="bolt-fire",
+                             extra="extra-eagle", aura="aura-sunrise"),
+            zeus.preset_look(head="head-crown", extra="extra-cape", aura="aura-stars"),
+            zeus.preset_look(robe="robe-sky", bolt="bolt-blue", extra="extra-shield",
+                             aura="aura-clouds"),
+        ]
+        return render_template("home.html", quote=quote, default_look=zeus.preset_look(),
+                               showcase=showcase, rules=(zeus.HABIT_BOLTS, zeus.INTENTION_BOLTS,
+                                                         zeus.STREAK_BONUS))
 
     register_error_pages(app)
     return app

@@ -1,0 +1,16 @@
+{% extends "guide/_layout.html" %}
+{% block speech %}
+  <p>Hello, {{ g.user.username }}! I'm <strong>Zeus</strong>, and I'll help you get set up. It takes about a minute.</p>
+  <p>Here's how Habit Tracker works:</p>
+  <ul class="guide-terms">
+    <li>🏔️ A <strong>goal</strong> is your destination, like <em>"Run a half marathon"</em>.</li>
+    <li>🎯 <strong>Intentions</strong> are one-off steps towards it, like <em>"Buy running shoes"</em>.</li>
+    <li>🔁 <strong>Habits</strong> are what you repeat to get there, like <em>"Go for a run"</em>.</li>
+  </ul>
+{% endblock %}
+{% block step %}
+  <div class="guide-actions">
+    <a class="button" href="{{ url_for('guide.goal') }}">Let's start ⚡</a>
+    <a class="guide-skip" href="{{ url_for('today.index') }}">Skip the guide</a>
+  </div>
+{% endblock %}

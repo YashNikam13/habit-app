@@ -1,0 +1,103 @@
+{# Zeus, Majestic style, drawn in layers so each wardrobe slot can change.
+   look = {"robe": item, "head": item, "bolt": item, "extra": item, "aura": item}
+   robe.fill is the toga, robe.trim the drape over his shoulder.
+   uid keeps clip and gradient ids unique when Zeus appears more than once on a page. #}
+{% macro zeus(look, size=96, uid="z") %}
+{% set robe = look.robe %}{% set bolt = look.bolt %}
+{% set skin = "#d9a47e" %}
+<svg class="zeus-figure" width="{{ size }}" height="{{ size }}" viewBox="0 0 200 200" role="img"
+     aria-label="Zeus in a {{ robe.name | lower }}, {{ look.head.name | lower }}, holding a {{ bolt.name | lower }}">
+  <defs>
+    <clipPath id="{{ uid }}-clip"><circle cx="100" cy="100" r="100"/></clipPath>
+    <radialGradient id="{{ uid }}-storm" cx="30%" cy="25%" r="80%">
+      <stop offset="0" stop-color="#4c5a9e"/><stop offset="1" stop-color="#1b2140"/>
+    </radialGradient>
+    <radialGradient id="{{ uid }}-sun" cx="50%" cy="90%" r="85%">
+      <stop offset="0" stop-color="#ffe8a3"/><stop offset="0.5" stop-color="#ff922b"/><stop offset="1" stop-color="#862e9c"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#{{ uid }}-clip)">
+
+    {# Background #}
+    {% if look.aura.key == "aura-clouds" %}
+      <rect width="200" height="200" fill="#a5d8ff"/>
+      <g fill="white">
+        <ellipse cx="30" cy="186" rx="50" ry="24"/><ellipse cx="170" cy="182" rx="46" ry="24"/>
+        <ellipse cx="160" cy="44" rx="28" ry="10" opacity="0.85"/><ellipse cx="150" cy="54" rx="18" ry="7" opacity="0.85"/>
+      </g>
+    {% elif look.aura.key == "aura-sunrise" %}
+      <rect width="200" height="200" fill="url(#{{ uid }}-sun)"/>
+    {% elif look.aura.key == "aura-stars" %}
+      <rect width="200" height="200" fill="#120f2b"/>
+      <g fill="white">
+        {% for x, y, r in [(24,40,1.6),(70,20,1.2),(150,28,1.8),(178,72,1.2),(22,120,1.2),(176,132,1.6),(124,12,1),(14,82,1),(188,104,1),(140,64,1)] %}
+          <circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}"/>
+        {% endfor %}
+      </g>
+      <circle cx="162" cy="42" r="12" fill="#fff3bf"/><circle cx="167" cy="38" r="11" fill="#120f2b"/>
+    {% else %}
+      <rect width="200" height="200" fill="url(#{{ uid }}-storm)"/>
+      <path d="M150 20 L140 40 L148 40 L138 60" fill="none" stroke="#748ffc" stroke-width="2" opacity="0.5"/>
+    {% endif %}
+
+    {# Cape, behind everything else #}
+    {% if look.extra.key == "extra-cape" %}
+      <path d="M58 128 Q36 168 22 200 L178 200 Q164 168 142 128 Z" fill="#a61e4d"/>
+      <path d="M58 128 Q50 160 44 200" fill="none" stroke="#7d1235" stroke-width="3"/>
+    {% endif %}
+
+    {# Glowing lightning bolt, raised in his right hand #}
+    <circle cx="66" cy="58" r="32" fill="{{ bolt.fill }}" opacity="0.22"/>
+    <polygon points="68,14 48,62 64,62 50,108 88,50 70,50 82,14" fill="{{ bolt.fill }}"
+             stroke="{{ bolt.edge }}" stroke-width="3" stroke-linejoin="round"/>
+
+    {# Toga, drape and raised arm #}
+    <path d="M44 200 Q48 136 100 124 Q152 136 156 200 Z" fill="{{ robe.fill }}"/>
+    <path d="M60 140 Q100 150 150 200 L120 200 Q96 160 60 150 Z" fill="{{ robe.trim }}"/>
+    <path d="M66 150 Q56 124 54 102" stroke="{{ skin }}" stroke-width="17" stroke-linecap="round" fill="none"/>
+    <circle cx="54" cy="100" r="10" fill="{{ skin }}"/>
+
+    {# Head: storm-grey hair, stern brows, long beard #}
+    <rect x="90" y="106" width="20" height="20" fill="{{ skin }}"/>
+    <path d="M74 84 Q74 54 100 52 Q126 54 126 84 L126 100 Q100 116 74 100 Z" fill="{{ skin }}"/>
+    <path d="M70 92 Q64 52 100 46 Q136 52 130 92 Q126 66 100 64 Q74 66 70 92 Z" fill="#868e96"/>
+    <path d="M82 80 L96 84" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
+    <path d="M118 80 L104 84" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
+    <path d="M85 89 L95 89" stroke="#1b2140" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M105 89 L115 89" stroke="#1b2140" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M72 94 Q70 140 100 150 Q130 140 128 94 Q116 110 100 106 Q84 110 72 94 Z" fill="#ced4da" stroke="#868e96" stroke-width="1.5"/>
+    <path d="M84 104 Q100 112 116 104" fill="none" stroke="#868e96" stroke-width="2"/>
+    <path d="M92 118 L94 136 M100 120 L100 142 M108 118 L106 136" stroke="#adb5bd" stroke-width="1.5"/>
+
+    {# Headwear #}
+    {% if look.head.key == "head-laurel" %}
+      <g fill="#fcc419" stroke="#e67700" stroke-width="0.8">
+        {% for x, y, a in [(72,74,-60),(76,64,-40),(84,56,-22),(93,52,-8),(107,52,8),(116,56,22),(124,64,40),(128,74,60)] %}
+          <ellipse cx="{{ x }}" cy="{{ y }}" rx="7" ry="3.2" transform="rotate({{ a }} {{ x }} {{ y }})"/>
+        {% endfor %}
+      </g>
+    {% elif look.head.key == "head-crown" %}
+      <polygon points="74,60 80,40 90,54 100,34 110,54 120,40 126,60" fill="#fcc419" stroke="#e67700" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="100" cy="52" r="3.5" fill="#e03131"/><circle cx="84" cy="56" r="2.2" fill="#4dabf7"/><circle cx="116" cy="56" r="2.2" fill="#4dabf7"/>
+    {% elif look.head.key == "head-helmet" %}
+      <path d="M100 46 Q88 18 116 12 Q104 28 112 46 Z" fill="#e03131"/>
+      <path d="M66 90 Q64 44 100 42 Q136 44 134 90 L124 90 Q122 62 100 60 Q78 62 76 90 Z" fill="#ced4da" stroke="#868e96" stroke-width="2"/>
+      <path d="M100 42 L100 60" stroke="#868e96" stroke-width="2"/>
+    {% endif %}
+
+    {# Companions and gear #}
+    {% if look.extra.key == "extra-shield" %}
+      <circle cx="150" cy="172" r="24" fill="#fcc419" stroke="#e67700" stroke-width="3"/>
+      <circle cx="150" cy="172" r="15" fill="none" stroke="#e67700" stroke-width="2"/>
+      <polygon points="153,157 143,175 150,175 145,188 158,169 151,169" fill="#e67700"/>
+    {% elif look.extra.key == "extra-eagle" %}
+      <path d="M124 128 Q138 100 166 112 Q154 132 124 128 Z" fill="#5c3a12"/>
+      <ellipse cx="144" cy="120" rx="13" ry="9" fill="#7a4b1c"/>
+      <circle cx="154" cy="106" r="7.5" fill="#f8f9fa"/>
+      <polygon points="160,104 169,108 160,111" fill="#f59f00"/>
+      <circle cx="156" cy="104.5" r="1.6" fill="#1b2140"/>
+      <path d="M150 101 L158 102" stroke="#495057" stroke-width="1.6" stroke-linecap="round"/>
+    {% endif %}
+  </g>
+</svg>
+{% endmacro %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "zeus/_character.html" import zeus %}
+{% block content %}
+<section class="guide">
+  {% if step and step < total %}
+    <p class="guide-progress" aria-label="Step {{ step }} of {{ total - 1 }}">
+      {% for n in range(1, total) %}<span class="{{ 'on' if n <= step }}"></span>{% endfor %}
+    </p>
+  {% endif %}
+
+  <div class="zeus">
+    <div class="zeus-avatar">{{ zeus(zeus_look, 84, "guide") }}</div>
+    <div class="zeus-bubble">
+      <p class="zeus-name">Zeus</p>
+      {% block speech %}{% endblock %}
+    </div>
+  </div>
+
+  {% block step %}{% endblock %}
+</section>
+{% endblock %}

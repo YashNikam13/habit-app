@@ -1,0 +1,16 @@
+{% extends "guide/_layout.html" %}
+{% block speech %}
+  <p>Great goal! Now one <strong>first step</strong> towards <em>"{{ goal.title }}"</em>, something you'll do once.</p>
+  <p class="muted">Small and concrete is best, like <em>"Find a running route"</em>.</p>
+{% endblock %}
+{% block step %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>First step <input name="title" placeholder="Find a running route" required autofocus></label>
+    <label>Do it by <input name="due_date" type="date" value="{{ tomorrow.isoformat() }}" required></label>
+    <div class="guide-actions">
+      <button>Next</button>
+      <a class="guide-skip" href="{{ url_for('guide.habit') }}">Skip this step</a>
+    </div>
+  </form>
+{% endblock %}

@@ -17,6 +17,8 @@ I built it for my MSc project as a rebuild of my earlier HIT (Habit and Intentio
 - For each habit, the app shows your current streak, your best streak and your completion rate over the last 30 days.
 - Errors such as a missing page show a friendly page in the app's style.
 - An "Open on your phone" page shows a QR code that opens the app on a phone.
+- **Zeus**, a guide character, welcomes new users and walks them through a first goal, intention and "After I ___, I will ___" habit. The guide can be replayed from the profile page.
+- Finishing tasks earns **⚡ bolts** (+5 per habit, +10 per intention, +25 for every 7 in a row). Bolts are worked out from real completions, so unticking takes them back. They can be spent in **Zeus's Wardrobe** on robes, headwear, bolts, companions and backgrounds. The rewards are cosmetic only, and missing a day is never punished.
 - The layout works on phones, the animations are kept subtle, and the app respects the "reduce motion" accessibility setting.
 
 ## Built with
@@ -120,7 +122,9 @@ GitHub Actions also runs every test on each push and pull request, using a fresh
 | `phone.py` | The Open on your phone page with its QR code |
 | `templates/` | Jinja HTML pages; `base.html` is the shared layout and `error.html` the error page |
 | `static/style.css` | All styling and animations |
-| `static/images/hero.jpg` | Home page image |
+| `guide.py` | Zeus's welcome guide |
+| `zeus.py` | Bolt rewards, the item catalogue and Zeus's Wardrobe |
+| `templates/zeus/_character.html` | Zeus drawn as a layered SVG, so each outfit slot can change |
 | `tests/` | Automated tests (pytest) |
 | `.github/workflows/tests.yml` | Runs the tests on GitHub Actions |
 | `Procfile`, `render.yaml` | How a hosting service starts the app |

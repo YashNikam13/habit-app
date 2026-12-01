@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS zeus_outfit;
+DROP TABLE IF EXISTS zeus_owned;
 DROP TABLE IF EXISTS habit_completions;
 DROP TABLE IF EXISTS habits;
 DROP TABLE IF EXISTS intentions;
@@ -47,4 +49,19 @@ CREATE TABLE habit_completions (
     habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
     done_on  DATE    NOT NULL,
     PRIMARY KEY (habit_id, done_on)
+);
+
+-- Zeus's Wardrobe: items bought (with the price paid) and the item worn in each slot
+CREATE TABLE IF NOT EXISTS zeus_owned (
+    user_id    INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_key   VARCHAR(40) NOT NULL,
+    price_paid INTEGER     NOT NULL CHECK (price_paid >= 0),
+    PRIMARY KEY (user_id, item_key)
+);
+
+CREATE TABLE IF NOT EXISTS zeus_outfit (
+    user_id  INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slot     VARCHAR(10) NOT NULL,
+    item_key VARCHAR(40) NOT NULL,
+    PRIMARY KEY (user_id, slot)
 );
