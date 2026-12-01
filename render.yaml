@@ -1,14 +1,15 @@
-# Optional: lets Render create the web service and database in one step
+# Lets Render create the web service and its database in one step
 # (Render dashboard -> New -> Blueprint -> pick this repository).
+# Both use Render's free plan. Note: free databases expire 30 days after
+# creation, and a free web service sleeps after 15 minutes without visitors.
 services:
   - type: web
     name: habit-tracker
     runtime: python
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: flask --app app setup-db && gunicorn app:app
     envVars:
-      - key: PYTHON_VERSION
-        value: "3.13"
       - key: PRODUCTION
         value: "1"
       - key: SECRET_KEY
@@ -20,3 +21,4 @@ services:
 
 databases:
   - name: habit-tracker-db
+    plan: free
