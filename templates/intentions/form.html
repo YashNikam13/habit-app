@@ -1,21 +1,27 @@
 {% extends "base.html" %}
 {% block content %}
+{# After a failed save the form shows what was typed; a goal can also be chosen from ?goal_id=. #}
+{% set f = request.form %}
+{% set chosen_goal = f.get('goal_id') or request.args.get('goal_id') or (intention.goal_id|string if intention else '') %}
 <h1>{{ "Edit intention" if intention else "New intention" }}</h1>
 <form method="post" class="form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Intention <input name="title" value="{{ intention.title if intention else '' }}" required></label>
+  <label>Intention <input name="title" value="{{ f.get('title', intention.title if intention else '') }}" required></label>
 
   <label>Goal
     <select name="goal_id" required>
       {% for goal in goals %}
-        <option value="{{ goal.id }}" {{ "selected" if intention and intention.goal_id == goal.id }}>{{ goal.title }}</option>
+        <option value="{{ goal.id }}" {{ "selected" if chosen_goal == goal.id|string }}>{{ goal.title }}</option>
       {% endfor %}
     </select>
   </label>
 
-  <label>Due date <input name="due_date" type="date" value="{{ intention.due_date if intention else '' }}" required></label>
-  <label>Time (optional) <input name="due_time" type="time" value="{{ intention.due_time.strftime('%H:%M') if intention and intention.due_time else '' }}"></label>
+  <label>Due date <input name="due_date" type="date" value="{{ f.get('due_date', intention.due_date if intention else '') }}" required></label>
+  <label>Time (optional) <input name="due_time" type="time" value="{{ f.get('due_time', intention.due_time.strftime('%H:%M') if intention and intention.due_time else '') }}"></label>
 
-  <button>Save</button>
+  <div class="form-actions">
+    <button>Save</button>
+    <a class="action" href="{{ url_for('today.index') }}">Cancel</a>
+  </div>
 </form>
 {% endblock %}

@@ -78,9 +78,10 @@
               <span class="muted small">{{ intention.due_date.strftime('%d %b') }}</span>
             </li>
           {% else %}
-            <li class="muted">No intentions yet · <a href="{{ url_for('intentions.create') }}">add one</a></li>
+            <li class="muted">No intentions yet</li>
           {% endfor %}
         </ul>
+        <a class="add-link" href="{{ url_for('intentions.create', goal_id=goal.id) }}">+ Add a step</a>
       </div>
       <div>
         <h3>Daily climb <span class="muted">· habits</span></h3>
@@ -88,9 +89,10 @@
           {% for habit in goal.habits %}
             <li>{{ icon("weekly" if habit.frequency == "weekly" else "habit", 14) }} {{ habit.title }}</li>
           {% else %}
-            <li class="muted plain">No habits linked yet · <a href="{{ url_for('habits.create') }}">add one</a></li>
+            <li class="muted plain">No habits linked yet</li>
           {% endfor %}
         </ul>
+        <a class="add-link" href="{{ url_for('habits.create', goal_id=goal.id) }}">+ Add a habit</a>
       </div>
     </div>
 

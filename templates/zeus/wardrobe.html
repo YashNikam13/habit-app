@@ -37,9 +37,12 @@
             <button class="small">Wear</button>
           </form>
         {% else %}
-          <form method="post" action="{{ url_for('zeus.buy', key=item.key) }}">
+          <form method="post" action="{{ url_for('zeus.buy', key=item.key) }}"
+                data-confirm-icon="⚡" data-confirm-title="Buy the {{ item.name|lower }}?"
+                data-confirm-message="This spends {{ item.price }} of your {{ wallet.balance }} bolts. Bought items can't be returned."
+                data-confirm-ok="Buy it" data-confirm-cancel="Not now">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="small" {{ "disabled" if wallet.balance < item.price }}>⚡ {{ item.price }}</button>
+            <button class="small" {{ "disabled" if wallet.balance < item.price }}>Buy · ⚡ {{ item.price }}</button>
           </form>
         {% endif %}
       </li>

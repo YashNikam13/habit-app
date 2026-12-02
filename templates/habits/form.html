@@ -1,40 +1,49 @@
 {% extends "base.html" %}
 {% block content %}
+{# After a failed save the form shows what was typed; a goal can also be chosen from ?goal_id=. #}
+{% set f = request.form %}
+{% set frequency = f.get('frequency', habit.frequency if habit else 'daily') %}
+{% set chosen_day = f.get('day_of_week', habit.day_of_week|string if habit and habit.day_of_week is not none else '0') %}
+{% set chosen_goal = f.get('goal_id') or request.args.get('goal_id') or (habit.goal_id|string if habit and habit.goal_id else '') %}
 <h1>{{ "Edit habit" if habit else "New habit" }}</h1>
 <form method="post" class="form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Habit <input name="title" value="{{ habit.title if habit else '' }}" required></label>
-  
+  <label>Habit <input name="title" value="{{ f.get('title', habit.title if habit else '') }}" required></label>
+
   <label>Cue (optional): when will you do it?
-    <input name="cue" value="{{ habit.cue if habit and habit.cue else '' }}" placeholder="After I have breakfast">
+    <input name="cue" value="{{ f.get('cue', habit.cue if habit and habit.cue else '') }}" placeholder="After I have breakfast">
   </label>
 
   <label>Repeats
-    <select name="frequency">
+    <select name="frequency" id="habit-frequency">
       <option value="daily">Every day</option>
-      <option value="weekly" {{ "selected" if habit and habit.frequency == "weekly" }}>Once a week</option>
+      <option value="weekly" {{ "selected" if frequency == "weekly" }}>Once a week</option>
     </select>
   </label>
 
-  <label>Day (for weekly habits)
+  <label id="habit-day" {{ "hidden" if frequency != "weekly" }}>Day of the week
     <select name="day_of_week">
       {% for day in days %}
-        <option value="{{ loop.index0 }}" {{ "selected" if habit and habit.day_of_week == loop.index0 }}>{{ day }}</option>
+        <option value="{{ loop.index0 }}" {{ "selected" if chosen_day == loop.index0|string }}>{{ day }}</option>
       {% endfor %}
     </select>
   </label>
 
-  <label>Time <input name="time_of_day" type="time" value="{{ habit.time_of_day.strftime('%H:%M') if habit else '08:00' }}" required></label>
+  <label>Time <input name="time_of_day" type="time" value="{{ f.get('time_of_day', habit.time_of_day.strftime('%H:%M') if habit else '08:00') }}" required></label>
 
   <label>Goal
     <select name="goal_id">
       <option value="">No goal</option>
       {% for goal in goals %}
-        <option value="{{ goal.id }}" {{ "selected" if habit and habit.goal_id == goal.id }}>{{ goal.title }}</option>
+        <option value="{{ goal.id }}" {{ "selected" if chosen_goal == goal.id|string }}>{{ goal.title }}</option>
       {% endfor %}
     </select>
   </label>
 
-  <button>Save</button>
+  <div class="form-actions">
+    <button>Save</button>
+    <a class="action" href="{{ url_for('today.index') }}">Cancel</a>
+  </div>
 </form>
+<script src="{{ url_for('static', filename='habit-form.js') }}"></script>
 {% endblock %}

@@ -203,3 +203,25 @@ def test_guessing_the_current_password_locks_the_account(user, db):
     response = change_password(user, "takeover123", current="password1")
     assert b"Too many wrong passwords" in response.data
     assert db("SELECT locked_until > now() AS locked FROM users", one=True)["locked"]
+
+
+def test_sign_up_keeps_what_was_typed_after_an_error(client):
+    page = client.post("/signup", data={"username": "keepme", "email": "keep@example.com",
+                                        "full_name": "Kee", "password": "short"}).get_data(as_text=True)
+    assert "Password must be at least 8 characters." in page
+    assert 'value="keepme"' in page and 'value="keep@example.com"' in page
+    assert 'value="short"' not in page  # the password is never sent back
+
+
+def test_wrong_password_keeps_the_username(client):
+    sign_up(client)
+    client.post("/logout")
+    page = client.post("/login", data={"username": "ann", "password": "wrong-pass"}).get_data(as_text=True)
+    assert "Wrong username or password." in page
+    assert 'value="ann"' in page
+    assert 'value="wrong-pass"' not in page
+
+
+def test_goodbye_page_does_not_frame_a_missed_day_as_a_loss(user):
+    page = user.post("/logout", follow_redirects=True).get_data(as_text=True)
+    assert "Don't break it" not in page

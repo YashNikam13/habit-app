@@ -19,7 +19,7 @@ def test_streaks_page_needs_login(client):
 
 def test_no_habits_shows_zeus(user):
     page = user.get("/stats/").get_data(as_text=True)
-    assert "Don't break the chain." in page
+    assert "Every day you show up counts." in page
     assert "No habits yet, so there's no chain to keep." in page
 
 
@@ -124,3 +124,10 @@ def test_streaks_page_shows_every_section(app, user):
     for section in ["This week vs last", "Zeus noticed", "Bolts from habits",
                     "Every habit", "Milestones", 'class="badge earned"']:
         assert section in page
+
+
+def test_streaks_page_does_not_frame_a_missed_day_as_a_loss(user):
+    add_habit(user, goal_id="")
+    page = user.get("/stats/").get_data(as_text=True)
+    assert "Don't break the chain" not in page
+    assert "best streak, badges and bolts" in page

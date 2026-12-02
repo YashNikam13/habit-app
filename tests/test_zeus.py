@@ -124,3 +124,12 @@ def test_icons_replace_emoji(user):
     page = user.get("/").get_data(as_text=True)
     assert 'class="ico ico-goal"' in page
     assert "🏔️" not in page
+
+
+def test_buying_asks_for_confirmation_first(app, user):
+    add_goal(user)
+    add_habit(user)
+    give_completions(app, 1, range(5))
+    page = user.get("/zeus/").get_data(as_text=True)
+    assert 'data-confirm-title="Buy the sky blue robe?"' in page
+    assert "Buy · ⚡ 20" in page

@@ -26,19 +26,19 @@
 
     <label>What do you want to achieve?
       <input name="title" id="goal-title" maxlength="120" required autocomplete="off"
-             placeholder="e.g. Run a half marathon" value="{{ goal.title if goal else '' }}">
+             placeholder="e.g. Run a half marathon" value="{{ request.form.get('title', goal.title if goal else '') }}">
     </label>
     <p class="field-hint">Make it specific: "Run 5 km without stopping" beats "Get fit".</p>
 
     <label><span>Why does it matter to you? <span class="optional">optional</span></span>
       <textarea name="description" id="goal-why" rows="3"
-                placeholder="e.g. Feel stronger and have more energy for my kids.">{{ goal.description if goal else '' }}</textarea>
+                placeholder="e.g. Feel stronger and have more energy for my kids.">{{ request.form.get('description', goal.description if goal and goal.description else '') }}</textarea>
     </label>
     <p class="field-hint">Remembering your reason helps on the days motivation is low.</p>
 
     <label><span>When do you want to reach it? <span class="optional">optional</span></span>
       <input name="target_date" id="goal-date" type="date" min="{{ today.isoformat() }}"
-             value="{{ goal.target_date if goal and goal.target_date else '' }}">
+             value="{{ request.form.get('target_date', goal.target_date if goal and goal.target_date else '') }}">
     </label>
     <div class="date-chips" role="group" aria-label="Quick target dates">
       {% for months, label in [(1, "In 1 month"), (3, "In 3 months"), (6, "In 6 months"), (12, "In a year")] %}

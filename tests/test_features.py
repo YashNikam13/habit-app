@@ -288,3 +288,26 @@ def test_other_users_cannot_edit_or_delete_your_intention(user, db):
     assert user.get("/intentions/1/edit").status_code == 404
     assert user.post("/intentions/1/delete").status_code == 404
     assert db("SELECT title FROM intentions WHERE id = 1", one=True)["title"] == "Buy shoes"
+
+
+def test_goal_form_keeps_what_was_typed_after_an_error(user):
+    page = user.post("/goals/new", data={"title": " ", "description": "Feel fitter",
+                                         "target_date": ""}).get_data(as_text=True)
+    assert "Please give the goal a title." in page
+    assert "Feel fitter</textarea>" in page
+
+
+def test_goal_card_links_to_add_a_step_and_a_habit_for_that_goal(user):
+    add_goal(user)
+    add_intention(user)
+    page = user.get("/goals/").get_data(as_text=True)
+    assert "/intentions/new?goal_id=1" in page and "/habits/new?goal_id=1" in page
+    assert 'value="1" selected' in user.get("/intentions/new?goal_id=1").get_data(as_text=True)
+    assert 'value="1" selected' in user.get("/habits/new?goal_id=1").get_data(as_text=True)
+
+
+def test_habit_form_hides_the_day_for_daily_habits_and_has_cancel(user):
+    page = user.get("/habits/new").get_data(as_text=True)
+    assert 'id="habit-day" hidden' in page
+    assert ">Cancel</a>" in page
+    assert ">Cancel</a>" in user.get("/intentions/new", follow_redirects=True).get_data(as_text=True)

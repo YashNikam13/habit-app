@@ -149,7 +149,7 @@ Every page links to **Open on your phone**, which shows a QR code. When the app 
 python -m pytest
 ```
 
-There are **112 automated tests**. They cover:
+There are **120 automated tests**. They cover:
 - signing up, logging in and the account lockout
 - access control between users
 - goals, intentions and habits

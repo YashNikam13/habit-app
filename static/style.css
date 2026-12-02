@@ -155,6 +155,21 @@ button {
   gap: 4px;
 }
 
+/* A field hidden by the page (e.g. the weekly day picker) stays hidden. */
+.form [hidden] {
+  display: none;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.form-actions button {
+  flex: 1;
+}
+
 input,
 select,
 textarea {
@@ -2448,6 +2463,13 @@ button.date-chip.on {
 
 .date-chips {
   margin-top: 6px;
+}
+
+.add-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .goal-form-actions {
