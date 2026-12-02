@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% from "zeus/_says.html" import zeus_says %}
+{% from "_icons.html" import icon %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<section class="stats-top">
+  <div class="stats-intro">
+    <p class="eyebrow">Your streak</p>
+    <h1>Don't break the chain.</h1>
+    <p class="stats-lead">Doing something every time it's due is how a habit forms.
+      Miss a day and your streak goes back to zero. Weekly habits only need their one day,
+      so the streak is safe on the days off.</p>
+  </div>
+  {% if habits and stats.completions %}
+    <div class="week-tile card">
+      <p class="eyebrow">This week vs last</p>
+      <p class="week-numbers">
+        <strong>{{ compare.now if compare.now is not none else "–" }}{{ "%" if compare.now is not none }}</strong>
+        <span class="muted">vs {{ compare.before if compare.before is not none else "–" }}{{ "%" if compare.before is not none }}</span>
+      </p>
+      {% if compare.change is not none %}
+        <p class="week-change {{ 'up' if compare.change > 0 else 'down' if compare.change < 0 else 'flat' }}">
+          {{ "▲" if compare.change > 0 else "▼" if compare.change < 0 else "=" }}
+          {{ compare.change | abs }}% {{ "better" if compare.change > 0 else "behind" if compare.change < 0 else "the same" }}</p>
+      {% else %}
+        <p class="week-change flat">Not enough data for last week yet</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+
+{% if not habits %}
+  {% call zeus_says(zeus_look, "e-stats") %}No habits yet, so there's no chain to keep. Add one from the Today page and your streak starts here.{% endcall %}
+{% else %}
+<nav class="habit-picker" aria-label="Choose a habit">
+  <a href="{{ url_for('stats.index') }}" class="{{ 'on' if not selected }}">All habits</a>
+  {% for habit in habits %}
+    <a href="{{ url_for('stats.index', habit=habit.id) }}" class="{{ 'on' if selected and selected.id == habit.id }}">
+      {{ icon("weekly" if habit.frequency == "weekly" else "habit", 15) }} {{ habit.title }}</a>
+  {% endfor %}
+</nav>
+
+<div class="stats-grid">
+  <div class="card big-stats span-2">
+    <div><strong>{{ stats.current }}</strong><span>Current streak</span></div>
+    <div><strong>{{ stats.best }}</strong><span>Best streak</span></div>
+    <div><strong>{{ stats.rate }}%</strong><span>All time</span></div>
+    <div><strong>{{ stats.completions }}</strong><span>Completions</span></div>
+  </div>
+
+  {% if line %}
+    <section class="card chart-block span-2">
+      <h2 class="chart-title">Completion rate <span class="muted">· rolling 7 days</span></h2>
+      <svg class="rate-chart" viewBox="0 0 {{ sizes.line_w }} {{ sizes.line_h }}" preserveAspectRatio="none"
+           role="img" aria-label="Completion rate over the last {{ line.length }} days, now {{ line.points[-1].rate }}%">
+        {% for y in [8, sizes.line_h / 2, sizes.line_h - 8] %}
+          <line x1="0" x2="{{ sizes.line_w }}" y1="{{ y }}" y2="{{ y }}" class="grid"/>
+        {% endfor %}
+        <path d="{{ line.area }}" class="rate-area"/>
+        <polyline points="{{ line.line }}" class="rate-line" vector-effect="non-scaling-stroke"/>
+        {% for p in line.points %}
+          <rect class="hover-col" x="{{ p.x - line.step / 2 }}" y="0" width="{{ line.step }}" height="{{ sizes.line_h }}">
+            <title>{{ p.day.strftime('%a %d %b') }}: {{ p.rate }}%</title>
+          </rect>
+        {% endfor %}
+      </svg>
+      <div class="chart-axis">
+        <span>{{ line.start.strftime('%d %b %Y') | upper }}</span>
+        <span>{{ line.length }} DAY{{ "S" if line.length != 1 }}</span>
+        <span>TODAY · {{ line.points[-1].rate }}%</span>
+      </div>
+    </section>
+
+    <section class="card chart-block">
+      <h2 class="chart-title">Completions by weekday</h2>
+      <svg class="bar-chart" viewBox="0 0 {{ sizes.bar_w }} {{ sizes.bar_h }}" role="img"
+           aria-label="Completions by weekday: {% for b in bars %}{{ b.name }} {{ b.count }}{{ ', ' if not loop.last }}{% endfor %}">
+        {% for b in bars %}
+          <g class="bar">
+            <title>{{ b.name }}: {{ b.count }} completion{{ "s" if b.count != 1 }}</title>
+            <rect class="hover-col" x="{{ b.x - 18 }}" y="0" width="36" height="{{ sizes.bar_h }}"/>
+            {% if b.h %}
+              <rect class="bar-fill" x="{{ b.x - 6 }}" y="{{ sizes.bar_h - 20 - b.h }}" width="12" height="{{ b.h }}" rx="4"/>
+            {% endif %}
+            <text x="{{ b.x }}" y="{{ sizes.bar_h - 4 }}" text-anchor="middle">{{ b.label }}</text>
+          </g>
+        {% endfor %}
+      </svg>
+    </section>
+
+    <section class="card chart-block">
+      <h2 class="chart-title">The chain <span class="muted">· last 12 weeks</span></h2>
+      <div class="heatmap" role="img" aria-label="Calendar of the last 12 weeks, darker days have more habits done">
+        {% for week in heatmap %}
+          <div class="heat-week">
+            {% for cell in week %}
+              {% if cell.level is none %}
+                <span class="heat-cell future"></span>
+              {% else %}
+                <span class="heat-cell l{{ cell.level }} {{ 'today' if cell.day == today }}"
+                      title="{{ cell.day.strftime('%a %d %b') }}: {{ cell.done }} of {{ cell.due }} done"></span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <p class="heat-legend">Less
+        {% for level in range(5) %}<span class="heat-cell l{{ level }}"></span>{% endfor %}
+        More</p>
+    </section>
+
+    <section class="card chart-block">
+      <h2 class="chart-title">Zeus noticed</h2>
+      {% if insights %}
+        <ul class="insights">
+          {% for kind, text in insights %}
+            <li>{{ icon(kind, 18) }} <span>{{ text }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Keep ticking for a week or so and Zeus will start spotting patterns.</p>
+      {% endif %}
+    </section>
+
+    <section class="card chart-block">
+      <h2 class="chart-title">⚡ Bolts from habits <span class="muted">· per week</span></h2>
+      <div class="bolt-weeks" role="img"
+           aria-label="Bolts earned from habits in the last {{ bolt_weeks | length }} weeks: {{ bolt_weeks | map(attribute='bolts') | join(', ') }}">
+        {% for week in bolt_weeks %}
+          <div class="bolt-week" title="Week of {{ week.start.strftime('%d %b') }}: {{ week.bolts }} bolts">
+            <span class="bolt-value">{{ week.bolts if week.bolts }}</span>
+            <span class="bolt-bar" style="--h: {{ week.h }}%; --i: {{ loop.index0 }}"></span>
+            <span class="bolt-label">{{ week.start.strftime('%d/%m') }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    <div class="span-2">
+      {% call zeus_says(zeus_look, "e-chain") %}Tick this habit off on the Today page and your chain starts here.{% endcall %}
+    </div>
+  {% endif %}
+
+  <section class="card chart-block span-2">
+    <h2 class="chart-title">Every habit <span class="muted">· last {{ rows[0].recent | length }} days</span></h2>
+    <div class="table-scroll">
+      <table class="habit-table">
+        <thead>
+          <tr><th>Habit</th><th>Streak</th><th>Last {{ rows[0].recent | length }} days</th><th>All time</th><th>Best day</th></tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr class="{{ 'picked' if selected and selected.id == row.habit.id }}">
+              <td><a href="{{ url_for('stats.index', habit=row.habit.id) }}">{{ row.habit.title }}</a>
+                <span class="muted small">{{ "weekly" if row.habit.frequency == "weekly" else "daily" }}</span></td>
+              <td class="streak-cell">{{ icon("streak", 15) }} {{ row.streak }}</td>
+              <td>
+                <span class="dots">
+                  {% for d in row.recent %}<span class="dot {{ d.state }}" title="{{ d.day.strftime('%a %d %b') }}: {{ {'done': 'done', 'missed': 'missed', 'rest': 'not due', 'today': 'not yet'}[d.state] }}"></span>{% endfor %}
+                </span>
+              </td>
+              <td>
+                <span class="rate-bar"><span style="--p: {{ row.rate }}%"></span></span>
+                <span class="rate-num">{{ row.rate | round | int }}%</span>
+              </td>
+              <td>{{ row.best_day or "–" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="dots-legend"><span class="dot done"></span> done <span class="dot missed"></span> missed
+      <span class="dot rest"></span> not due <span class="dot today"></span> today, not yet</p>
+  </section>
+
+  <section class="card chart-block span-2">
+    <h2 class="chart-title">Milestones <span class="muted">· best streak {{ stats.best }}{{ " for " ~ selected.title if selected }}</span></h2>
+    <ul class="badges">
+      {% for badge in badges %}
+        <li class="badge {{ 'earned' if badge.earned }}" style="--i: {{ loop.index0 }}">
+          <span class="badge-medal">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="18"/>
+              <polygon points="22,6 12,22 19,22 16,34 28,17 21,17 24,6"/>
+            </svg>
+          </span>
+          <strong>{{ badge.name }}</strong>
+          <span class="muted small">{{ badge.days }} in a row</span>
+          {% if not badge.earned %}<span class="badge-left">{{ badge.left }} to go</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

@@ -12,6 +12,7 @@ import guide
 import habits
 import intentions
 import phone
+import stats
 import today
 import zeus
 from quotes import QUOTES
@@ -52,6 +53,7 @@ def create_app():
     app.register_blueprint(phone.bp)
     app.register_blueprint(guide.bp)
     app.register_blueprint(zeus.bp)
+    app.register_blueprint(stats.bp)
     zeus.init_app(app)
 
     @app.route("/")

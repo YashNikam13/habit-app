@@ -14,6 +14,7 @@
       {% if g.user %}
         <a href="{{ url_for('today.index') }}">Today</a>
         <a href="{{ url_for('goals.index') }}">Goals</a>
+        <a href="{{ url_for('stats.index') }}">Streaks</a>
         <a href="{{ url_for('zeus.wardrobe') }}" class="nav-bolts" title="Zeus's Wardrobe">⚡ {{ bolts }}</a>
         <a href="{{ url_for('auth.profile') }}">{{ g.user.username }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline"
@@ -36,7 +37,7 @@
     {% endfor %}
   </div>
 
-  <main>
+  <main class="{% block main_class %}{% endblock %}">
     {% block content %}{% endblock %}
   </main>
 
