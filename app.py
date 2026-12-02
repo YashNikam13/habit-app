@@ -7,6 +7,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 import auth
 import db
+import demo
 import goals
 import guide
 import habits
@@ -45,6 +46,7 @@ def create_app():
 
     csrf.init_app(app)
     db.init_app(app)
+    demo.init_app(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(goals.bp)
     app.register_blueprint(habits.bp)
