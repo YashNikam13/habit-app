@@ -70,6 +70,18 @@ def signup():
     return render_template("auth/signup.html")
 
 
+def password_matches(user, password):
+    try:
+        return ph.verify(user["password_hash"], password)
+    except VerifyMismatchError:
+        return False
+
+
+def is_locked(user_id):
+    return query("SELECT locked_until > now() AS locked FROM users WHERE id = %s",
+                 (user_id,), one=True)["locked"] is True
+
+
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -149,17 +161,26 @@ def profile():
         email = request.form["email"].strip().lower()
         full_name = request.form["full_name"].strip()
         new_password = request.form["new_password"]
+        current_password = request.form.get("current_password", "")
 
         if query("SELECT id FROM users WHERE email = %s AND id <> %s",
                  (email, g.user["id"]), one=True):
             flash("That email is used by another account.")
         elif new_password and len(new_password) < 8:
             flash("New password must be at least 8 characters.")
+        elif new_password and is_locked(g.user["id"]):
+            flash(f"Too many wrong passwords. Please try again in {LOCK_MINUTES} minutes.")
+        elif new_password and not password_matches(g.user, current_password):
+            # Someone at an unattended logged-in computer must not be able to take
+            # over the account, so a new password needs the current one. Wrong
+            # guesses count towards the same lockout as the login page.
+            record_failed_login(g.user)
+            flash("Your current password is wrong, so nothing was changed.")
         else:
             execute("UPDATE users SET email = %s, full_name = %s WHERE id = %s",
                     (email, full_name, g.user["id"]))
             if new_password:
-                execute("UPDATE users SET password_hash = %s WHERE id = %s",
+                execute("UPDATE users SET password_hash = %s, failed_logins = 0 WHERE id = %s",
                         (ph.hash(new_password), g.user["id"]))
             flash("Your details have been saved.")
             return redirect(url_for("auth.profile"))

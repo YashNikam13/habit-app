@@ -169,3 +169,37 @@ def test_expired_form_shows_friendly_message(app, client):
     response = client.post("/login", data={"username": "ann", "password": "password1"})
     assert response.status_code == 400
     assert b"This form has expired" in response.data
+
+
+def change_password(client, new, current):
+    return client.post("/profile", data={"email": "ann@example.com", "full_name": "",
+                                         "new_password": new, "current_password": current},
+                       follow_redirects=True)
+
+
+def test_changing_password_needs_the_current_password(user, client):
+    # Someone at an unattended logged-in computer must not be able to take over the account.
+    response = change_password(user, "takeover123", current="")
+    assert b"Your current password is wrong" in response.data
+    response = change_password(user, "takeover123", current="guess1234")
+    assert b"Your current password is wrong" in response.data
+    user.post("/logout")
+    assert b"Wrong username or password" in client.post(
+        "/login", data={"username": "ann", "password": "takeover123"}, follow_redirects=True).data
+
+
+def test_changing_password_works_with_the_current_password(user, client):
+    response = change_password(user, "brandnew123", current="password1")
+    assert b"Your details have been saved." in response.data
+    user.post("/logout")
+    response = client.post("/login", data={"username": "ann", "password": "brandnew123"},
+                           follow_redirects=True)
+    assert b"Welcome back" in response.data
+
+
+def test_guessing_the_current_password_locks_the_account(user, db):
+    for _ in range(5):
+        change_password(user, "takeover123", current="wrongguess")
+    response = change_password(user, "takeover123", current="password1")
+    assert b"Too many wrong passwords" in response.data
+    assert db("SELECT locked_until > now() AS locked FROM users", one=True)["locked"]

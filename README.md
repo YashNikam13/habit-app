@@ -149,7 +149,7 @@ Every page links to **Open on your phone**, which shows a QR code. When the app 
 python -m pytest
 ```
 
-There are **98 automated tests**. They cover:
+There are **110 automated tests**. They cover:
 - signing up, logging in and the account lockout
 - access control between users
 - goals, intentions and habits
@@ -170,6 +170,7 @@ This is a cybersecurity MSc project, so security was designed in from the start:
 | Seeing other people's data (IDOR) | Every query is filtered by the logged-in user. Other users' ids return **404**, and habits and intentions can only be linked to your own goals |
 | Cross-site request forgery | Every form carries a **CSRF token**, and actions that change data only accept POST |
 | Password guessing | **5 wrong passwords lock the account for 15 minutes** |
+| Someone using a logged-in session | Changing the password needs the **current password**, and wrong guesses count towards the same lockout |
 | Session theft | Cookies are **HttpOnly** and **SameSite=Lax**, and **HTTPS-only** when hosted |
 | Weak or leaked secrets | The app won't start without a `SECRET_KEY`. Secrets live in `.env`, which is never committed |
 | Right to erasure (GDPR) | Users can delete their account, after confirming their password, and all their data goes with it |

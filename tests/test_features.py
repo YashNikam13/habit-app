@@ -208,3 +208,83 @@ def test_nav_highlights_the_current_page(user):
 def test_logged_out_nav_shows_log_in_and_sign_up(client):
     page = client.get("/").get_data(as_text=True)
     assert "nav-pill" in page and "nav-main" not in page
+
+
+# Tests added after the requirements traceability check found these features untested.
+
+def test_editing_your_details_saves_them(user, db):
+    response = user.post("/profile", data={"email": "Ann.New@Example.com", "full_name": "Ann Lee",
+                                           "new_password": ""}, follow_redirects=True)
+    assert b"Your details have been saved." in response.data
+    row = db("SELECT email, full_name FROM users WHERE username = 'ann'", one=True)
+    assert (row["email"], row["full_name"]) == ("ann.new@example.com", "Ann Lee")
+
+
+def test_editing_details_rejects_an_email_already_used(user, db):
+    user.post("/logout")
+    sign_up(user, username="bob")
+    response = user.post("/profile", data={"email": "ann@example.com", "full_name": "",
+                                           "new_password": ""}, follow_redirects=True)
+    assert b"That email is used by another account." in response.data
+    assert db("SELECT email FROM users WHERE username = 'bob'", one=True)["email"] == "bob@example.com"
+
+
+def test_editing_a_goal_saves_it(user, db):
+    add_goal(user)
+    user.post("/goals/1/edit", data={"title": "Run a full marathon", "description": "Next year",
+                                     "target_date": ""})
+    row = db("SELECT title, description FROM goals WHERE id = 1", one=True)
+    assert (row["title"], row["description"]) == ("Run a full marathon", "Next year")
+
+
+def test_editing_a_habit_saves_it(user, db):
+    add_habit(user, title="Stretch", cue="After I wake up", goal_id="")
+    user.post("/habits/1/edit", data={"title": "Long run", "cue": "", "frequency": "weekly",
+                                      "day_of_week": "5", "time_of_day": "08:30", "goal_id": ""})
+    row = db("SELECT title, cue, frequency, day_of_week FROM habits WHERE id = 1", one=True)
+    assert (row["title"], row["cue"], row["frequency"], row["day_of_week"]) == \
+        ("Long run", None, "weekly", 5)
+
+
+def test_deleting_a_habit_removes_it_and_its_history(user, db):
+    add_habit(user, title="Stretch", cue="", goal_id="")
+    user.post("/today/habit/1/done")
+    user.post("/habits/1/delete")
+    assert db("SELECT count(*) AS n FROM habits", one=True)["n"] == 0
+    assert db("SELECT count(*) AS n FROM habit_completions", one=True)["n"] == 0
+
+
+def test_other_users_cannot_edit_or_delete_your_habit(user, db):
+    add_habit(user, title="Stretch", cue="", goal_id="")
+    user.post("/logout")
+    sign_up(user, username="bob")
+    assert user.get("/habits/1/edit").status_code == 404
+    assert user.post("/habits/1/delete").status_code == 404
+    assert db("SELECT title FROM habits WHERE id = 1", one=True)["title"] == "Stretch"
+
+
+def test_editing_an_intention_saves_it(user, db):
+    add_goal(user)
+    add_intention(user, "Buy shoes")
+    later = date.today() + timedelta(days=7)
+    user.post("/intentions/1/edit", data={"title": "Buy trail shoes", "goal_id": "1",
+                                          "due_date": later.isoformat(), "due_time": "18:00"})
+    row = db("SELECT title, due_date FROM intentions WHERE id = 1", one=True)
+    assert (row["title"], row["due_date"]) == ("Buy trail shoes", later)
+
+
+def test_deleting_an_intention_removes_it(user, db):
+    add_goal(user)
+    add_intention(user, "Buy shoes")
+    user.post("/intentions/1/delete")
+    assert db("SELECT count(*) AS n FROM intentions", one=True)["n"] == 0
+
+
+def test_other_users_cannot_edit_or_delete_your_intention(user, db):
+    add_goal(user)
+    add_intention(user, "Buy shoes")
+    user.post("/logout")
+    sign_up(user, username="bob")
+    assert user.get("/intentions/1/edit").status_code == 404
+    assert user.post("/intentions/1/delete").status_code == 404
+    assert db("SELECT title FROM intentions WHERE id = 1", one=True)["title"] == "Buy shoes"
