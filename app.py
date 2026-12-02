@@ -71,7 +71,33 @@ def create_app():
                                                          zeus.STREAK_BONUS))
 
     register_error_pages(app)
+    add_security_headers(app)
     return app
+
+
+# Pages only load scripts, styles and images from this site. Inline styles are
+# allowed because templates set CSS variables in style attributes; there are no
+# inline scripts. frame-ancestors stops other sites showing the app in a frame.
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; object-src 'none'; base-uri 'self'; "
+    "form-action 'self'; frame-ancestors 'none'"
+)
+
+
+def add_security_headers(app):
+    production = os.environ.get("PRODUCTION") == "1"
+
+    @app.after_request
+    def set_headers(response):
+        response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        if production:
+            # Browsers then only use HTTPS for this site for the next year.
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        return response
 
 
 ERRORS = {

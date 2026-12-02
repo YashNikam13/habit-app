@@ -149,13 +149,13 @@ Every page links to **Open on your phone**, which shows a QR code. When the app 
 python -m pytest
 ```
 
-There are **110 automated tests**. They cover:
+There are **112 automated tests**. They cover:
 - signing up, logging in and the account lockout
 - access control between users
 - goals, intentions and habits
 - streak maths and the stats dashboard
 - bolts and the wardrobe
-- the guide, the goodbye page, the demo data and hosting settings.
+- the guide, the goodbye page, the demo data, hosting settings and security headers.
 
 The tests use the separate `habit_app_test` database, so your own data is never touched. GitHub Actions runs them on every push against a fresh PostgreSQL 16 database.
 
@@ -175,6 +175,7 @@ This is a cybersecurity MSc project, so security was designed in from the start:
 | Weak or leaked secrets | The app won't start without a `SECRET_KEY`. Secrets live in `.env`, which is never committed |
 | Right to erasure (GDPR) | Users can delete their account, after confirming their password, and all their data goes with it |
 | Cross-site scripting | Jinja escapes all output, and the live previews write text with `textContent`, never `innerHTML` |
+| Clickjacking and injected content | Every page sends a **Content-Security-Policy**, `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`, plus **HSTS** when hosted. An OWASP ZAP baseline scan was used to check them |
 
 ## Deploying
 
