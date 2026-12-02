@@ -179,3 +179,18 @@ def test_today_page_shows_ring_and_up_next(user):
     user.post("/today/intention/1/done")
     page = user.get("/today/").get_data(as_text=True)
     assert "1/1" in page and "bolt-burst" in page
+
+
+def test_new_goal_form_offers_ideas_and_a_preview(user):
+    page = user.get("/goals/new").get_data(as_text=True)
+    assert 'class="idea-chip" data-title="Run a half marathon"' in page
+    assert 'id="preview-title"' in page and "goal-mountain" in page
+    assert 'data-months="3"' in page
+
+
+def test_edit_goal_form_shows_the_goal_without_ideas(user):
+    add_goal(user)
+    page = user.get("/goals/1/edit").get_data(as_text=True)
+    assert "Edit goal" in page and "Save changes" in page
+    assert 'value="Run a half marathon"' in page
+    assert "idea-chip" not in page

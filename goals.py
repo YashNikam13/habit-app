@@ -79,6 +79,21 @@ def index():
     return render_template("goals/index.html", goals=goals, summary=summary, trail=TRAIL)
 
 
+# Example goals offered on the form: (title, why it matters).
+GOAL_IDEAS = [
+    ("Run a half marathon", "Feel fit and strong, and prove I can do it."),
+    ("Learn Spanish basics", "Hold a simple conversation on my next trip."),
+    ("Read 12 books this year", "Spend less time on my phone and more on stories."),
+    ("Save £1,000", "Have a safety net for emergencies."),
+    ("Finish my dissertation", "Graduate with a project I'm proud of."),
+]
+
+
+def form_page(goal):
+    return render_template("goals/form.html", goal=goal, trail=TRAIL, ideas=GOAL_IDEAS,
+                           today=date.today(), climber=trail_point(0))
+
+
 @bp.route("/new", methods=["GET", "POST"])
 @login_required
 def create():
@@ -88,13 +103,13 @@ def create():
         target_date = request.form["target_date"] or None
         if not title:
             flash("Please give the goal a title.")
-            return render_template("goals/form.html", goal=None)
+            return form_page(None)
         execute("INSERT INTO goals (user_id, title, description, target_date) "
                 "VALUES (%s, %s, %s, %s)",
                 (g.user["id"], title, description, target_date))
         flash("Goal added.")
         return redirect(url_for("goals.index"))
-    return render_template("goals/form.html", goal=None)
+    return form_page(None)
 
 
 @bp.route("/<int:goal_id>/edit", methods=["GET", "POST"])
@@ -107,13 +122,13 @@ def edit(goal_id):
         target_date = request.form["target_date"] or None
         if not title:
             flash("Please give the goal a title.")
-            return render_template("goals/form.html", goal=goal)
+            return form_page(goal)
         execute("UPDATE goals SET title = %s, description = %s, target_date = %s "
                 "WHERE id = %s",
                 (title, description, target_date, goal_id))
         flash("Goal saved.")
         return redirect(url_for("goals.index"))
-    return render_template("goals/form.html", goal=goal)
+    return form_page(goal)
 
 
 @bp.route("/<int:goal_id>/delete", methods=["POST"])

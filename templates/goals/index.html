@@ -2,29 +2,7 @@
 {% from "zeus/_says.html" import zeus_says %}
 {% from "zeus/_character.html" import zeus %}
 {% from "_icons.html" import icon %}
-
-{# A small mountain for each goal: the summit is the goal, the trail is its
-   intentions, and the climber moves up as intentions are finished. #}
-{% macro mountain(goal, uid) %}
-{% set points = trail | map("join", ",") | join(" ") %}
-{% set reached = goal.intentions and goal.percent == 100 %}
-<svg class="goal-mountain" viewBox="0 0 160 100" role="img"
-     aria-label="{{ goal.percent }}% of the way to the summit">
-  <polygon points="96,100 132,52 168,100" fill="#c9cabf"/>
-  <polygon points="0,100 80,18 160,100" fill="var(--sage)"/>
-  <polygon points="80,18 68,30 75,28 80,33 86,27 92,30" fill="#fffaf2"/>
-  <polyline points="{{ points }}" fill="none" stroke="#fffaf2" stroke-width="3"
-            stroke-dasharray="2 4" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline class="trail-done" points="{{ points }}" pathLength="100" fill="none"
-            stroke="var(--burgundy)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
-            style="--p: {{ goal.percent }}"/>
-  <line x1="80" y1="22" x2="80" y2="4" stroke="#5c4a3d" stroke-width="1.6"/>
-  <polygon class="summit-flag {{ 'reached' if reached }}" points="80,4 94,8 80,12"/>
-  {% if not reached %}
-    <circle class="climber" cx="{{ goal.climber[0] }}" cy="{{ goal.climber[1] }}" r="5.5"/>
-  {% endif %}
-</svg>
-{% endmacro %}
+{% from "goals/_mountain.html" import mountain with context %}
 
 {% block content %}
 <section class="goals-hero">
@@ -52,7 +30,7 @@
   <article class="card goal" style="--i: {{ loop.index0 }}">
     <div class="goal-top">
       <div class="goal-climb">
-        {{ mountain(goal, "g" ~ goal.id) }}
+        {{ mountain(goal) }}
         <p class="goal-percent"><strong>{{ goal.percent }}%</strong> climbed</p>
       </div>
 

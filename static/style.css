@@ -2343,6 +2343,191 @@ main.wide {
   }
 }
 
+/* ---------- Goal form ---------- */
+
+main.medium {
+  max-width: 1000px;
+}
+
+.goal-form-head {
+  max-width: 620px;
+  margin-bottom: 18px;
+}
+
+.goal-form-head h1 {
+  margin: 0 0 6px;
+}
+
+.goal-form-head p {
+  margin: 0;
+}
+
+.goal-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.form.goal-form {
+  max-width: none;
+  margin: 0;
+  padding: 22px;
+  border-radius: 16px;
+  border-top: 5px solid var(--burgundy);
+  gap: 6px;
+}
+
+.goal-form label {
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.goal-form input,
+.goal-form textarea {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: normal;
+  background: #fffdf9;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.goal-form input:focus,
+.goal-form textarea:focus {
+  outline: none;
+  border-color: var(--burgundy);
+  box-shadow: 0 0 0 3px rgba(89, 9, 7, 0.12);
+}
+
+.goal-form input[name="title"] {
+  font-size: 1.15rem;
+}
+
+.optional {
+  font-size: 0.75rem;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.idea-chips,
+.date-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.idea-chips {
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--silver);
+}
+
+.idea-chips .field-hint {
+  width: 100%;
+}
+
+button.idea-chip,
+button.date-chip {
+  padding: 5px 12px;
+  border: 1px solid var(--silver);
+  border-radius: 999px;
+  background: white;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+button.idea-chip:hover,
+button.date-chip:hover {
+  border-color: var(--burgundy);
+  background: #fbf5ec;
+}
+
+button.idea-chip.on,
+button.date-chip.on {
+  border-color: var(--burgundy);
+  background: var(--burgundy);
+  color: white;
+}
+
+.date-chips {
+  margin-top: 6px;
+}
+
+.goal-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.goal-form-actions .hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.goal-preview {
+  position: sticky;
+  top: 16px;
+}
+
+.goal-preview .eyebrow {
+  margin: 0 0 8px;
+}
+
+.preview-card {
+  animation: none;
+  margin-bottom: 14px;
+}
+
+.preview-card .goal-climb {
+  width: 130px;
+}
+
+.preview-card .goal-mountain {
+  width: 130px;
+}
+
+#preview-title {
+  overflow-wrap: anywhere;
+}
+
+#preview-why:empty {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .goal-form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .goal-preview {
+    position: static;
+    order: -1;
+  }
+
+  .goal-preview .zeus-says {
+    display: none;
+  }
+
+  .preview-card .goal-top {
+    flex-direction: row;
+  }
+
+  .preview-card .goal-climb,
+  .preview-card .goal-mountain {
+    width: 96px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
