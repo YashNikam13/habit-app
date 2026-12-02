@@ -25,6 +25,12 @@
     <path d="M20 14.5 A8 8 0 1 1 9.5 4 a6.5 6.5 0 0 0 10.5 10.5 z"/>
   {% elif name == "clock" %}
     <circle cx="12" cy="12" r="9"/><path d="M12 7 v5 l3 2"/>
+  {% elif name == "today" %}
+    <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10 h18 M8 3 v4 M16 3 v4"/><path d="M9 15 l2 2 4 -4"/>
+  {% elif name == "bolt" %}
+    <path d="M13 2 L4 14 h7 l-1 8 9 -12 h-7 z"/>
+  {% elif name == "logout" %}
+    <path d="M14 4 h4 a2 2 0 0 1 2 2 v12 a2 2 0 0 1 -2 2 h-4"/><path d="M10 8 l-4 4 4 4 M6 12 h10"/>
   {% elif name == "phone" %}
     <rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18 h2"/>
   {% endif %}

@@ -194,3 +194,17 @@ def test_edit_goal_form_shows_the_goal_without_ideas(user):
     assert "Edit goal" in page and "Save changes" in page
     assert 'value="Run a half marathon"' in page
     assert "idea-chip" not in page
+
+
+def test_nav_highlights_the_current_page(user):
+    page = user.get("/goals/").get_data(as_text=True)
+    assert 'class="nav-link on" aria-current="page">' in page.replace("  ", " ") or \
+        'nav-link on' in page
+    assert page.count("nav-link on") == 1
+    assert 'href="/goals/" class="nav-link on"' in page
+    assert "nav-avatar" in page and "nav-bolts" in page
+
+
+def test_logged_out_nav_shows_log_in_and_sign_up(client):
+    page = client.get("/").get_data(as_text=True)
+    assert "nav-pill" in page and "nav-main" not in page

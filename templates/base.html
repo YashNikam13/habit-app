@@ -1,5 +1,6 @@
 <!doctype html>
 {% from "_icons.html" import icon %}
+{% from "zeus/_character.html" import zeus %}
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -9,26 +10,33 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{{ url_for('home') }}">Habit Tracker</a>
-    <nav>
-      {% if g.user %}
-        <a href="{{ url_for('today.index') }}">Today</a>
-        <a href="{{ url_for('goals.index') }}">Goals</a>
-        <a href="{{ url_for('stats.index') }}">Streaks</a>
-        <a href="{{ url_for('zeus.wardrobe') }}" class="nav-bolts" title="Zeus's Wardrobe">⚡ {{ bolts }}</a>
-        <a href="{{ url_for('auth.profile') }}">{{ g.user.username }}</a>
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">{{ icon("bolt", 16) }}</span> Habit Tracker</a>
+    {% if g.user %}
+      {% set here = request.blueprint %}
+      <nav class="nav-main" aria-label="Main">
+        <a href="{{ url_for('today.index') }}" class="nav-link {{ 'on' if here == 'today' }}" {{ 'aria-current="page"' if here == 'today' }}>{{ icon("today", 18) }}<span>Today</span></a>
+        <a href="{{ url_for('goals.index') }}" class="nav-link {{ 'on' if here == 'goals' }}" {{ 'aria-current="page"' if here == 'goals' }}>{{ icon("goal", 18) }}<span>Goals</span></a>
+        <a href="{{ url_for('stats.index') }}" class="nav-link {{ 'on' if here == 'stats' }}" {{ 'aria-current="page"' if here == 'stats' }}>{{ icon("streak", 18) }}<span>Streaks</span></a>
+        <a href="{{ url_for('zeus.wardrobe') }}" class="nav-link nav-only-phone {{ 'on' if here == 'zeus' }}">{{ icon("bolt", 18) }}<span>Wardrobe</span></a>
+      </nav>
+      <div class="nav-user">
+        <a href="{{ url_for('zeus.wardrobe') }}" class="nav-bolts {{ 'on' if here == 'zeus' }}" title="Zeus's Wardrobe: spend your bolts">⚡ <strong>{{ bolts }}</strong></a>
+        <a href="{{ url_for('auth.profile') }}" class="nav-profile {{ 'on' if here == 'auth' }}" title="Your profile">
+          <span class="nav-avatar">{{ zeus(zeus_look, 28, "nav") }}</span><span class="nav-name">{{ g.user.username }}</span></a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline"
               data-confirm-icon="👋" data-confirm-title="Log out?"
               data-confirm-message="You'll need to log in again to see your habits."
               data-confirm-ok="Log out" data-confirm-cancel="Stay">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="link">Log out</button>
+          <button class="nav-logout" title="Log out">{{ icon("logout", 18) }}<span>Log out</span></button>
         </form>
-      {% else %}
-        <a href="{{ url_for('auth.login') }}">Log in</a>
-        <a href="{{ url_for('auth.signup') }}">Sign up</a>
-      {% endif %}
-    </nav>
+      </div>
+    {% else %}
+      <nav class="nav-guest">
+        <a href="{{ url_for('auth.login') }}" class="nav-pill">Log in</a>
+        <a href="{{ url_for('auth.signup') }}" class="nav-pill nav-pill-solid">Sign up</a>
+      </nav>
+    {% endif %}
   </header>
 
     <div class="toasts" role="status">
