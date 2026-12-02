@@ -19,14 +19,6 @@
     </div>
 
     <div class="home-panel">
-      {% if quote %}
-        <figure class="goodbye-quote">
-          <p>See you next time! Here's something to think about:</p>
-          <blockquote>“{{ quote[0] }}”</blockquote>
-          <figcaption>— {{ quote[1] }}</figcaption>
-        </figure>
-      {% endif %}
-
       {% if g.user %}
         <h2>Welcome back, {{ g.user.username }}!</h2>
         <p>You have <strong>⚡ {{ bolts }}</strong> bolts to spend.</p>

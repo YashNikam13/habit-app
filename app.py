@@ -1,7 +1,7 @@
 import os
 
 from dotenv import load_dotenv
-from flask import Flask, render_template, session
+from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -16,7 +16,6 @@ import phone
 import stats
 import today
 import zeus
-from quotes import QUOTES
 
 load_dotenv()
 
@@ -60,10 +59,6 @@ def create_app():
 
     @app.route("/")
     def home():
-        quote = None
-        index = session.pop("goodbye_quote", None)
-        if isinstance(index, int) and 0 <= index < len(QUOTES):
-            quote = QUOTES[index]
         showcase = [
             zeus.preset_look(robe="robe-purple", head="head-helmet", bolt="bolt-fire",
                              extra="extra-eagle", aura="aura-sunrise"),
@@ -71,7 +66,7 @@ def create_app():
             zeus.preset_look(robe="robe-sky", bolt="bolt-blue", extra="extra-shield",
                              aura="aura-clouds"),
         ]
-        return render_template("home.html", quote=quote, default_look=zeus.preset_look(),
+        return render_template("home.html", default_look=zeus.preset_look(),
                                showcase=showcase, rules=(zeus.HABIT_BOLTS, zeus.INTENTION_BOLTS,
                                                          zeus.STREAK_BONUS))
 

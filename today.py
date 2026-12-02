@@ -56,6 +56,22 @@ def completion_rate(habit, done_days, today):
         day = day + timedelta(days=1)
     return round(done / due * 100) if due else 0
 
+def day_summary(user_id):
+    """Tasks done and due today, and the longest current habit streak, for the goodbye page."""
+    today = date.today()
+    done = total = longest = 0
+    for habit in query("SELECT * FROM habits WHERE user_id = %s", (user_id,)):
+        rows = query("SELECT done_on FROM habit_completions WHERE habit_id = %s", (habit["id"],))
+        done_days = {row["done_on"] for row in rows}
+        longest = max(longest, streak(habit, done_days, today))
+        if is_due(habit, today):
+            total += 1
+            done += today in done_days
+    row = query("SELECT count(*) AS total, count(*) FILTER (WHERE done) AS done FROM intentions "
+                "WHERE user_id = %s AND due_date = %s", (user_id, today), one=True)
+    return {"done": done + row["done"], "total": total + row["total"], "streak": longest}
+
+
 # Parts of the day used to group today's tasks: (name, icon, starts at hour).
 DAY_PARTS = [("Morning", "sun", 0), ("Afternoon", "sunset", 12), ("Evening", "moon", 17)]
 

@@ -114,11 +114,32 @@ def record_failed_login(user):
 
 @bp.route("/logout", methods=["POST"])
 def logout():
+    goodbye = {"quote": random_quote_index()}
+    if g.user:
+        # Imported here because today.py imports this module.
+        from today import day_summary
+        from zeus import look_for
+        goodbye.update(day_summary(g.user["id"]), name=g.user["username"],
+                       look={slot: item["key"] for slot, item in look_for(g.user["id"]).items()})
     session.clear()
-    # The home page shows this quote once, then removes it from the session.
-    session["goodbye_quote"] = random_quote_index()
-    flash("You have been logged out.")
-    return redirect(url_for("home"))
+    # The goodbye page shows this once, then removes it from the session.
+    session["goodbye"] = goodbye
+    return redirect(url_for("auth.goodbye"))
+
+
+@bp.route("/goodbye")
+def goodbye():
+    from zeus import CATALOGUE, preset_look
+    from quotes import QUOTES
+    data = session.pop("goodbye", None)
+    if not isinstance(data, dict) or g.user:
+        return redirect(url_for("home"))
+    index = data.get("quote")
+    if not isinstance(index, int) or not 0 <= index < len(QUOTES):
+        index = random_quote_index()
+    look = {slot: key for slot, key in (data.get("look") or {}).items() if key in CATALOGUE}
+    return render_template("auth/goodbye.html", data=data, quotes=QUOTES, index=index,
+                           look=preset_look(**look))
 
 
 @bp.route("/profile", methods=["GET", "POST"])

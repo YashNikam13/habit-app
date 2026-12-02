@@ -77,10 +77,28 @@ def test_app_refuses_to_start_without_a_secret_key(monkeypatch):
 
 def test_logging_out_shows_a_quote_once(user):
     from quotes import QUOTES
-    page = user.post("/logout", follow_redirects=True).data.decode()
+    response = user.post("/logout")
+    assert response.headers["Location"].endswith("/goodbye")
+    page = user.get("/goodbye").data.decode()
+    assert "See you soon, ann!" in page
     assert any(text in page for text, author in QUOTES)
+    # Refreshing the goodbye page, or going home, shows no quote again.
+    assert user.get("/goodbye").status_code == 302
     page = user.get("/").data.decode()
     assert not any(text in page for text, author in QUOTES)
+
+
+def test_goodbye_page_sums_up_the_day(user):
+    from test_features import add_habit
+    add_habit(user, title="Stretch", cue="", goal_id="")
+    add_habit(user, title="Read", cue="", goal_id="")
+    user.post("/today/habit/1/done")
+    page = user.post("/logout", follow_redirects=True).data.decode()
+    assert "Today you finished <strong>1 of 2</strong> tasks." in page
+
+
+def test_goodbye_page_needs_a_logout_first(client):
+    assert client.get("/goodbye").status_code == 302
 
 
 def wrong_login(client):
